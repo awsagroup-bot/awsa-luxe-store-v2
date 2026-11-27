@@ -1,0 +1,3001 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B0B0D" />
+  <title>AWSA LUXE BEAUTY | المتجر الإلكتروني الفاخر</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    :root {
+      --bg-matte: #0B0B0D;
+      --bg-header: rgba(11, 11, 13, 0.95);
+      --bg-card: #141417;
+      --bg-soft: #1C1C21;
+      --gold: #D4AF37;
+      --gold-light: #F3D97E;
+      --gold-dark: #A8841E;
+      --text-main: #F7F5F0;
+      --text-muted: #9E9A90;
+      --border-gold: rgba(212, 175, 55, 0.28);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    body.light-theme {
+      --bg-matte: #F7F5F0;
+      --bg-header: rgba(247, 245, 240, 0.95);
+      --bg-card: #FFFFFF;
+      --bg-soft: #EFECE4;
+      --gold: #C59B27;
+      --gold-light: #E2BE53;
+      --gold-dark: #9B7718;
+      --text-main: #141417;
+      --text-muted: #66625A;
+      --border-gold: rgba(197, 155, 39, 0.35);
+      --border-subtle: rgba(20, 20, 23, 0.09);
+      --shadow-card: 0 10px 26px rgba(20, 20, 23, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-matte);
+      color: var(--text-main);
+      font-family: 'Cairo', sans-serif;
+      margin: 0;
+      padding-bottom: 84px;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    @media (min-width: 1024px) {
+      body {
+        padding-bottom: 92px;
+      }
+    }
+
+    .awsa-header {
+      background-color: var(--bg-header);
+      border-bottom: 1px solid var(--border-gold);
+    }
+
+    .awsa-bottom-nav {
+      background-color: var(--bg-header);
+      border-top: 1px solid var(--border-gold);
+    }
+
+    .awsa-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      box-shadow: var(--shadow-card);
+    }
+
+    .awsa-product-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .awsa-product-card:hover {
+      border-color: var(--border-gold);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(212, 175, 55, 0.12);
+    }
+
+    .awsa-soft {
+      background-color: var(--bg-soft);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+    }
+
+    .awsa-gold-btn {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #0B0B0D;
+      font-weight: 900;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .awsa-gold-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .awsa-gold-btn:active {
+      transform: scale(0.98);
+    }
+
+    .awsa-whatsapp-btn {
+      background: linear-gradient(135deg, #25D366, #159947);
+      color: #FFFFFF;
+      font-weight: 900;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .awsa-whatsapp-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .awsa-whatsapp-btn:active {
+      transform: scale(0.98);
+    }
+
+    .awsa-cat-active {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #0B0B0D;
+      font-weight: 900;
+      border: 1px solid transparent;
+    }
+
+    .awsa-cat-idle {
+      background-color: var(--bg-soft);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      font-weight: 700;
+    }
+
+    .locked-promo-video {
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-toast {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- الشريط العلوي (Header) -->
+  <header class="sticky top-0 z-30 awsa-header backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-3 pb-3.5 space-y-3">
+      <div class="relative flex items-center justify-center">
+        <div class="flex flex-col items-center text-center">
+          <div data-brand-logo class="w-12 h-12 rounded-2xl awsa-gold-btn flex items-center justify-center text-2xl font-black shadow-lg mb-1.5 overflow-hidden">
+            A
+          </div>
+          <h1 id="header-store-title" class="text-base sm:text-xl font-black tracking-wider leading-tight">AWSA LUXE BEAUTY</h1>
+          <p data-i18n="brandSubtitle" class="text-[11px] sm:text-xs font-bold mt-0.5" style="color: var(--text-muted);">
+            أوصا لاكس بيوتي • مستحضرات تجميل وشنط فاخرة
+          </p>
+        </div>
+
+        <button id="open-notifications-btn" type="button" aria-label="الإشعارات" class="absolute end-0 top-1 w-10 h-10 rounded-2xl awsa-soft flex items-center justify-center hover:border-[#D4AF37] transition">
+          <svg class="w-5 h-5 text-[#D4AF37]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          </svg>
+          <span id="notif-dot" class="hidden w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0B0B0D] absolute top-1.5 end-2"></span>
+        </button>
+      </div>
+
+      <div class="relative">
+        <input id="product-search-input" type="search" placeholder="ابحث في أوصا لاكس بيوتي عن كريم أساس، شنط فاخرة، درجات لونية..." class="w-full ps-10 pe-4 py-2.5 rounded-2xl awsa-soft text-xs sm:text-sm font-bold focus:outline-none focus:border-[#D4AF37] transition" />
+        <svg class="w-4 h-4 text-[#D4AF37] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 space-y-5">
+
+    <!-- الكرت الترويجي -->
+    <section class="awsa-card rounded-2xl sm:rounded-3xl px-4 py-3.5 sm:px-6 sm:py-4 relative overflow-hidden">
+      <div class="absolute -left-10 -top-10 w-36 h-36 rounded-full bg-[#D4AF37]/10 blur-2xl pointer-events-none"></div>
+      <div class="flex items-center justify-between gap-3 relative z-10">
+        <div class="space-y-2 flex-1 min-w-0">
+          <span id="banner-tag" class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/30">
+            إصدار حصري • AWSA LUXE
+          </span>
+          <h2 id="banner-title" class="text-base sm:text-xl font-black leading-snug tracking-normal"></h2>
+          <p id="banner-desc" class="hidden text-xs sm:text-sm font-bold leading-relaxed" style="color: var(--text-muted);"></p>
+          <div class="pt-0.5 flex items-center gap-2">
+            <button id="banner-cta-btn" type="button" class="awsa-gold-btn px-3.5 py-1.5 rounded-xl text-[11px] sm:text-xs">
+              تسوّقي الآن
+            </button>
+            <div id="banner-dots-container" class="flex items-center gap-1.5 ms-2"></div>
+          </div>
+        </div>
+
+        <div id="banner-visual-box" class="w-24 h-24 sm:w-36 sm:h-28 rounded-2xl bg-gradient-to-br from-[#1C1C21] to-[#0B0B0D] border border-[#D4AF37]/35 flex flex-col items-center justify-center p-1.5 shadow-lg shrink-0 overflow-hidden">
+          <div class="w-9 h-14 sm:w-11 sm:h-16 rounded-xl bg-gradient-to-b from-[#D4AF37] via-[#B78F22] to-[#3B2E0D] border border-[#F3D97E]/50 flex flex-col items-center justify-between py-1">
+            <span class="w-4 h-1.5 rounded-full bg-[#0B0B0D]"></span>
+            <span class="text-[7px] font-black tracking-widest text-[#0B0B0D]">AWSA</span>
+            <span class="text-[6px] font-bold text-[#F7F5F0]/90">LUXE</span>
+          </div>
+          <span id="banner-visual-caption" class="mt-1.5 text-[8px] sm:text-[9px] font-black text-[#D4AF37] truncate max-w-full">AWSA LUXE</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- قسم الفيديوهات الترويجية المقفلة -->
+    <section id="promo-videos-section" class="hidden space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h3 data-i18n="promoVideosTitle" class="text-sm sm:text-base font-black text-[#D4AF37]">لقطات من AWSA LUXE</h3>
+      </div>
+      <div id="promo-videos-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+    </section>
+
+    <!-- شريط الأقسام -->
+    <section class="space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h3 data-i18n="browseCategories" class="text-sm sm:text-base font-black">تصفح حسب القسم</h3>
+        <span id="products-counter-label" class="text-xs font-bold" style="color: var(--text-muted);">جاري التحميل...</span>
+      </div>
+      <div id="categories-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+    </section>
+
+    <!-- شبكة المنتجات -->
+    <section>
+      <div id="products-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
+        <div class="col-span-full awsa-card rounded-3xl p-8 text-center text-xs sm:text-sm font-black text-[#D4AF37]">
+          جاري تحميل منتجات AWSA LUXE BEAUTY...
+        </div>
+      </div>
+      <div id="empty-search-state" class="hidden awsa-card rounded-3xl p-8 text-center space-y-2">
+        <p data-i18n="noResultsTitle" class="text-sm sm:text-base font-black text-[#D4AF37]">لم يتم العثور على منتجات مطابقة</p>
+        <p data-i18n="noResultsDesc" class="text-xs font-bold" style="color: var(--text-muted);">جرّب البحث بكلمة أخرى أو اختر قسم "جميع المنتجات"</p>
+      </div>
+    </section>
+
+    <!-- قسم المزايا -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+      <div class="awsa-soft rounded-2xl p-3.5 flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-[#D4AF37]/15 text-[#D4AF37] flex items-center justify-center text-base shrink-0">🌿</div>
+        <div>
+          <h4 data-i18n="feat1Title" class="text-xs sm:text-sm font-black">مكونات نباتية فاخرة</h4>
+          <p data-i18n="feat1Desc" class="text-[11px] font-semibold" style="color: var(--text-muted);">تركيبات آمنة ومعتمدة للبشرة</p>
+        </div>
+      </div>
+      <div class="awsa-soft rounded-2xl p-3.5 flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-[#D4AF37]/15 text-[#D4AF37] flex items-center justify-center text-base shrink-0">👜</div>
+        <div>
+          <h4 data-i18n="feat2Title" class="text-xs sm:text-sm font-black">شنط وتغليف ملكي</h4>
+          <p data-i18n="feat2Desc" class="text-[11px] font-semibold" style="color: var(--text-muted);">تصاميم حصرية وعينات تجربة</p>
+        </div>
+      </div>
+      <div class="awsa-soft rounded-2xl p-3.5 flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-[#D4AF37]/15 text-[#D4AF37] flex items-center justify-center text-base shrink-0">⚡</div>
+        <div>
+          <h4 data-i18n="feat3Title" class="text-xs sm:text-sm font-black">تجهيز وتوصيل سريع</h4>
+          <p data-i18n="feat3Desc" class="text-[11px] font-semibold" style="color: var(--text-muted);">تأكيد مباشر وخدمة عملاء متواصلة</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- تذييل الصفحة -->
+  <footer class="border-t border-[rgba(212,175,55,0.2)] py-5 px-4 text-center space-y-1">
+    <p class="text-xs sm:text-sm font-black text-[#D4AF37]">AWSA LUXE BEAUTY</p>
+    <p data-i18n="footerSub" class="text-[11px] font-bold" style="color: var(--text-muted);">أوصا لاكس بيوتي • مستحضرات تجميل وشنط فاخرة</p>
+  </footer>
+
+  <!-- شريط التنقل السفلي -->
+  <nav id="bottom-nav-bar" class="fixed bottom-0 inset-x-0 z-[70] awsa-bottom-nav backdrop-blur-md px-2 py-2">
+    <div class="max-w-4xl mx-auto grid grid-cols-5 gap-1 text-center">
+      <button type="button" id="nav-home-btn" class="flex flex-col items-center justify-center py-1 text-[#D4AF37]">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3m10-11v10a1 1 0 01-1 1h-3m-6 0h6" />
+        </svg>
+        <span data-i18n="navHome" class="text-[10px] font-black mt-0.5">الرئيسية</span>
+      </button>
+
+      <button type="button" id="nav-cats-btn" class="flex flex-col items-center justify-center py-1" style="color: var(--text-muted);">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+        </svg>
+        <span data-i18n="navCategories" class="text-[10px] font-bold mt-0.5">الأقسام</span>
+      </button>
+
+      <button type="button" id="nav-cart-btn" class="relative flex flex-col items-center justify-center py-1" style="color: var(--text-muted);">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+        </svg>
+        <span id="mobile-cart-badge" class="absolute top-0.5 start-1/2 translate-x-1 px-1.5 rounded-full bg-[#D4AF37] text-[#0B0B0D] text-[9px] font-black">0</span>
+        <span data-i18n="navCart" class="text-[10px] font-bold mt-0.5">السلة</span>
+      </button>
+
+      <button type="button" id="nav-orders-btn" class="flex flex-col items-center justify-center py-1" style="color: var(--text-muted);">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+        <span data-i18n="navOrders" class="text-[10px] font-bold mt-0.5">طلباتي</span>
+      </button>
+
+      <button type="button" id="nav-profile-btn" class="flex flex-col items-center justify-center py-1" style="color: var(--text-muted);">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+        </svg>
+        <span data-i18n="navProfile" class="text-[10px] font-bold mt-0.5">الملف الشخصي</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- صفحة الأقسام الكاملة المستقلة -->
+  <section id="categories-page" class="fixed inset-0 z-40 hidden overflow-y-auto pb-28" style="background-color: var(--bg-matte);">
+    <div class="sticky top-0 z-20 awsa-header backdrop-blur-md px-4 sm:px-6 py-3.5">
+      <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+        <button id="close-categories-page" type="button" class="flex items-center gap-2 px-3.5 py-2 rounded-xl awsa-soft text-xs font-black hover:border-[#D4AF37]">
+          <span class="text-base leading-none">←</span>
+          <span data-i18n="backBtn">رجوع</span>
+        </button>
+        <h2 id="categories-page-title" data-i18n="allCategoriesPageTitle" class="text-base sm:text-lg font-black text-[#D4AF37]">أقسام المتجر</h2>
+        <div class="w-16"></div>
+      </div>
+    </div>
+
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 space-y-6">
+      <div id="categories-cards-grid" class="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-5"></div>
+
+      <div id="category-selected-products-wrapper" class="hidden space-y-4 pt-2 border-t border-[rgba(212,175,55,0.22)]">
+        <div class="flex items-center justify-between">
+          <h3 id="selected-cat-heading" class="text-sm sm:text-lg font-black text-[#D4AF37]">منتجات القسم</h3>
+          <button type="button" id="reset-selected-cat-btn" data-i18n="showAllCategoriesBtn" class="px-3 py-1.5 rounded-xl awsa-soft text-xs font-black hover:border-[#D4AF37]">
+            عرض كل الأقسام
+          </button>
+        </div>
+        <div id="category-products-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- صفحة الملف الشخصي الكاملة المستقلة -->
+  <section id="profile-page" class="fixed inset-0 z-40 hidden overflow-y-auto pb-24" style="background-color: var(--bg-matte);">
+    <div class="sticky top-0 z-10 awsa-header backdrop-blur-md px-4 sm:px-6 py-3.5">
+      <div class="max-w-3xl mx-auto flex items-center justify-between">
+        <button id="close-profile-page" type="button" class="flex items-center gap-2 px-3 py-2 rounded-xl awsa-soft text-xs font-black hover:border-[#D4AF37]">
+          <span class="text-base leading-none">←</span>
+          <span data-i18n="backBtn">رجوع</span>
+        </button>
+        <h2 data-i18n="profileTitle" class="text-base sm:text-lg font-black text-[#D4AF37]">الملف الشخصي والإعدادات</h2>
+        <div class="w-16"></div>
+      </div>
+    </div>
+
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+      <div class="awsa-card rounded-3xl p-5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div data-brand-logo class="w-14 h-14 rounded-2xl awsa-gold-btn flex items-center justify-center text-2xl font-black shadow-lg shrink-0 overflow-hidden">
+            A
+          </div>
+          <div>
+            <h3 id="profile-user-name" class="text-base sm:text-lg font-black">عميل AWSA LUXE المميز</h3>
+            <p id="profile-user-status" data-i18n="profileSub" class="text-xs font-bold mt-0.5" style="color: var(--text-muted);">
+              تخصيص المظهر واللغة والعملة وإدارة الحساب
+            </p>
+          </div>
+        </div>
+        <span id="account-badge" class="px-3 py-1 rounded-full text-[11px] font-black bg-emerald-500/15 text-emerald-500 shrink-0" data-i18n="activeMemberBadge">
+          حساب نشط
+        </span>
+      </div>
+
+      <div class="awsa-card rounded-3xl p-5 space-y-3">
+        <label data-i18n="themeLabel" class="block text-sm font-black text-[#D4AF37]">مظهر التطبيق (Theme)</label>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" id="theme-dark-btn" class="py-3.5 px-4 rounded-2xl awsa-gold-btn text-xs sm:text-sm flex items-center justify-center gap-2">
+            <span>🌙</span>
+            <span data-i18n="themeDark">الوضع الداكن</span>
+          </button>
+          <button type="button" id="theme-light-btn" class="py-3.5 px-4 rounded-2xl awsa-soft text-xs sm:text-sm font-black flex items-center justify-center gap-2">
+            <span>☀️</span>
+            <span data-i18n="themeLight">الوضع الفاتح</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="awsa-card rounded-3xl p-5 space-y-3">
+        <label data-i18n="languageLabel" class="block text-sm font-black text-[#D4AF37]">لغة التطبيق (Language)</label>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" id="lang-ar-btn" class="py-3.5 px-4 rounded-2xl awsa-gold-btn text-xs sm:text-sm flex items-center justify-center gap-2">
+            <span>🇾🇪</span>
+            <span>العربية</span>
+          </button>
+          <button type="button" id="lang-en-btn" class="py-3.5 px-4 rounded-2xl awsa-soft text-xs sm:text-sm font-black flex items-center justify-center gap-2">
+            <span>🌐</span>
+            <span>English</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="awsa-card rounded-3xl p-5 space-y-3">
+        <label for="profile-currency-select" data-i18n="currencyLabel" class="block text-sm font-black text-[#D4AF37]">عملة عرض الأسعار</label>
+        <select id="profile-currency-select" class="w-full px-4 py-3.5 rounded-2xl awsa-soft text-xs sm:text-sm font-black text-[#D4AF37] focus:outline-none focus:border-[#D4AF37] cursor-pointer">
+          <option value="YER">🇾🇪 ريال يمني (ر.ي / YER)</option>
+          <option value="SAR">🇸🇦 ريال سعودي (ر.س / SAR)</option>
+          <option value="USD">🇺🇸 دولار أمريكي ($ / USD)</option>
+        </select>
+      </div>
+
+      <div class="pt-2">
+        <button type="button" id="logout-btn" class="w-full py-3.5 px-4 rounded-2xl bg-red-500/15 border border-red-500/40 text-red-400 hover:bg-red-500/25 font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span id="logout-btn-text" data-i18n="logoutBtn">تسجيل الخروج</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- نافذة الإشعارات -->
+  <div id="notifications-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md awsa-card rounded-3xl p-5 sm:p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-gray-500/20">
+        <h3 data-i18n="notificationsTitle" class="text-base font-black text-[#D4AF37]">الإشعارات والعروض</h3>
+        <button id="close-notifications-modal" type="button" class="w-9 h-9 rounded-xl awsa-soft font-black">✕</button>
+      </div>
+      <div id="notifications-list" class="space-y-2.5 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- صفحة تفاصيل المنتج الكاملة المستقلة -->
+  <section id="product-detail-page" class="fixed inset-0 z-50 hidden overflow-y-auto pb-40" style="background-color: var(--bg-matte);">
+    <div class="sticky top-0 z-20 awsa-header backdrop-blur-md px-4 sm:px-6 py-3">
+      <div class="max-w-4xl mx-auto flex items-center justify-between gap-3">
+        <button id="close-product-page" type="button" class="flex items-center gap-2 px-3.5 py-2 rounded-xl awsa-soft text-xs font-black hover:border-[#D4AF37]">
+          <span class="text-base leading-none">←</span>
+          <span data-i18n="backToStoreBtn">العودة للمتجر</span>
+        </button>
+        <span id="detail-category-badge" class="px-3 py-1 rounded-full text-[11px] font-black bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/30">
+          المنتج
+        </span>
+        <button type="button" id="detail-open-cart-btn" class="relative w-10 h-10 rounded-xl awsa-soft flex items-center justify-center hover:border-[#D4AF37]">
+          <svg class="w-5 h-5 text-[#D4AF37]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+          <span id="detail-cart-badge" class="absolute -top-1 -end-1 px-1.5 rounded-full bg-[#D4AF37] text-[#0B0B0D] text-[9px] font-black">0</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-5 space-y-6">
+      <div class="awsa-card rounded-3xl p-4 sm:p-6 space-y-4">
+        <div id="gallery-swipe-area" class="relative rounded-2xl bg-gradient-to-b from-[#1E1E24] to-[#0E0E11] border border-white/10 h-72 sm:h-96 flex items-center justify-center overflow-hidden select-none touch-pan-y">
+          <span id="detail-image-counter" class="absolute top-3 start-3 z-10 px-3 py-1 rounded-full text-[11px] font-black bg-black/60 text-[#D4AF37] border border-[#D4AF37]/30">
+            1 / 1
+          </span>
+
+          <button id="gallery-prev-btn" type="button" aria-label="Previous Image" class="absolute start-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/65 text-[#D4AF37] border border-[#D4AF37]/40 flex items-center justify-center font-black hover:scale-105 transition">
+            ‹
+          </button>
+
+          <div id="gallery-main-stage" class="w-full h-full flex flex-col items-center justify-center p-4 transition-all duration-300"></div>
+
+          <button id="gallery-next-btn" type="button" aria-label="Next Image" class="absolute end-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-black/65 text-[#D4AF37] border border-[#D4AF37]/40 flex items-center justify-center font-black hover:scale-105 transition">
+            ›
+          </button>
+
+          <span data-i18n="swipeHint" class="absolute bottom-3 inset-x-0 text-center text-[10px] font-bold text-[#9E9A90] bg-black/40 py-1">
+            اسحب يميناً أو يساراً لتقليب صور المنتج
+          </span>
+        </div>
+
+        <div id="gallery-thumbnails-bar" class="flex items-center justify-center gap-2.5 overflow-x-auto no-scrollbar py-1"></div>
+      </div>
+
+      <div class="awsa-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black text-[#D4AF37]">AWSA LUXE BEAUTY</span>
+            <span id="detail-rating-text" class="text-xs font-black text-[#D4AF37]">★ 4.9</span>
+          </div>
+          <h1 id="detail-product-title" class="text-lg sm:text-2xl font-black leading-snug">اسم المنتج</h1>
+        </div>
+
+        <div class="p-4 rounded-2xl awsa-soft flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p data-i18n="priceLabel" class="text-[11px] font-bold" style="color: var(--text-muted);">السعر شامل التغليف الملكي</p>
+            <p id="detail-product-price" class="text-2xl sm:text-3xl font-black text-[#D4AF37] mt-0.5">0 ر.ي</p>
+          </div>
+          <span id="detail-stock-status" class="px-3.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-500 text-xs font-black">
+            ● متوفر في المخزون
+          </span>
+        </div>
+
+        <div id="detail-shades-section" class="space-y-3 pt-1">
+          <div class="flex items-center justify-between">
+            <label data-i18n="chooseShadeLabel" class="text-xs sm:text-sm font-black">درجات الألوان المتوفرة:</label>
+            <span id="detail-selected-shade-name" class="text-xs sm:text-sm font-black text-[#D4AF37]"></span>
+          </div>
+          <div id="detail-shades-list" class="flex flex-wrap gap-2.5"></div>
+        </div>
+      </div>
+
+      <div class="awsa-card rounded-3xl p-5 sm:p-6 space-y-2.5">
+        <h3 data-i18n="productDescHeading" class="text-sm sm:text-base font-black text-[#D4AF37]">وصف المنتج والمواصفات</h3>
+        <p id="detail-product-desc" class="text-xs sm:text-sm font-semibold leading-relaxed" style="color: var(--text-muted);"></p>
+      </div>
+
+      <div class="awsa-card rounded-3xl p-5 sm:p-6 space-y-2.5">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🛡️</span>
+          <h3 data-i18n="returnPolicyHeading" class="text-sm sm:text-base font-black text-[#D4AF37]">سياسة الاسترجاع والاستبدال</h3>
+        </div>
+        <p data-i18n="returnPolicyBody" class="text-xs sm:text-sm font-semibold leading-relaxed" style="color: var(--text-muted);">
+          نضمن لكِ في أوصا لاكس بيوتي جودة وأصالة جميع المنتجات 100%. يحق للعميل استبدال أو استرجاع المنتج خلال 7 أيام من تاريخ الاستلام بشرط أن يكون المنتج في حالته الأصلية وغير مفتوح مع كامل ملحقاته وتغليفه الملكي.
+        </p>
+      </div>
+    </div>
+
+    <div class="fixed bottom-[64px] inset-x-0 z-[55] awsa-bottom-nav backdrop-blur-md px-4 py-2.5">
+      <div class="max-w-4xl mx-auto flex items-center gap-3">
+        <div class="flex items-center rounded-2xl awsa-soft px-2.5 py-2">
+          <button id="detail-qty-minus" type="button" class="w-9 h-9 rounded-xl font-black text-base hover:bg-gray-500/10">-</button>
+          <span id="detail-qty-value" class="w-10 text-center text-sm sm:text-base font-black">1</span>
+          <button id="detail-qty-plus" type="button" class="w-9 h-9 rounded-xl font-black text-base hover:bg-gray-500/10">+</button>
+        </div>
+        <button id="detail-add-to-cart-btn" data-i18n="addToCartBtn" type="button" class="flex-1 awsa-gold-btn py-3 rounded-2xl text-xs sm:text-base shadow-lg">
+          إضافة إلى سلة التسوق
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- سلة التسوق الجانبية -->
+  <div id="cart-drawer" class="fixed inset-0 bottom-[64px] z-[60] hidden bg-black/80 backdrop-blur-sm flex justify-end">
+    <div class="w-full max-w-md awsa-card h-full p-5 sm:p-6 flex flex-col justify-between overflow-y-auto">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-gray-500/20">
+          <div>
+            <h2 data-i18n="cartTitle" class="text-lg font-black text-[#D4AF37]">سلة التسوق</h2>
+            <p data-i18n="cartSub" class="text-[11px] font-bold" style="color: var(--text-muted);">مراجعة المنتجات وإتمام الطلب</p>
+          </div>
+          <button id="close-cart-btn" type="button" class="w-9 h-9 rounded-xl awsa-soft font-black">✕</button>
+        </div>
+
+        <div id="cart-items-list" class="space-y-3"></div>
+      </div>
+
+      <form id="checkout-order-form" class="space-y-3 pt-4 border-t border-gray-500/20 mt-6">
+        <div class="p-3.5 rounded-2xl awsa-soft space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-bold" style="color: var(--text-muted);">
+            <span data-i18n="deliveryLabel">التوصيل والتغليف الملكي:</span>
+            <span data-i18n="includedLabel" class="text-emerald-500">مشمول</span>
+          </div>
+          <div class="flex items-center justify-between text-base font-black pt-1 border-t border-gray-500/10">
+            <span data-i18n="finalTotalLabel">الإجمالي النهائي:</span>
+            <span id="cart-total-display" class="text-[#D4AF37]">0 ر.ي</span>
+          </div>
+        </div>
+
+        <input id="cust-name" type="text" required placeholder="الاسم الكامل *" class="w-full px-3.5 py-2.5 rounded-xl awsa-soft text-xs sm:text-sm font-bold focus:outline-none focus:border-[#D4AF37]" />
+        <input id="cust-phone" type="tel" required placeholder="رقم الجوال *" class="w-full px-3.5 py-2.5 rounded-xl awsa-soft text-xs sm:text-sm font-mono font-bold focus:outline-none focus:border-[#D4AF37]" />
+
+        <div class="grid grid-cols-2 gap-2">
+          <input id="cust-city" type="text" placeholder="المدينة (اختياري)" class="w-full px-3.5 py-2.5 rounded-xl awsa-soft text-xs sm:text-sm font-bold focus:outline-none focus:border-[#D4AF37]" />
+          <input id="cust-street" type="text" placeholder="الشارع / الحي (اختياري)" class="w-full px-3.5 py-2.5 rounded-xl awsa-soft text-xs sm:text-sm font-bold focus:outline-none focus:border-[#D4AF37]" />
+        </div>
+        <input id="cust-address" type="text" placeholder="تفاصيل العنوان / ملاحظات (اختياري)" class="w-full px-3.5 py-2.5 rounded-xl awsa-soft text-xs sm:text-sm font-bold focus:outline-none focus:border-[#D4AF37]" />
+
+        <div class="space-y-1.5 pt-0.5">
+          <label data-i18n="paymentMethodLabel" class="block text-xs font-black text-[#D4AF37]">طريقة الدفع</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="pay-cash-btn" class="py-2.5 px-3 rounded-xl awsa-gold-btn text-xs font-black flex items-center justify-center gap-1.5">
+              <span>💵</span>
+              <span data-i18n="payCashLabel">الدفع عند الاستلام</span>
+            </button>
+            <button type="button" id="pay-transfer-btn" class="py-2.5 px-3 rounded-xl awsa-soft text-xs font-black flex items-center justify-center gap-1.5">
+              <span>🏦</span>
+              <span data-i18n="payTransferLabel">تحويل</span>
+            </button>
+          </div>
+        </div>
+
+        <button id="submit-order-btn" type="submit" class="w-full awsa-whatsapp-btn py-3.5 px-4 rounded-2xl text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2">
+          <svg class="w-5 h-5 shrink-0 fill-current" viewBox="0 0 24 24">
+            <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.458 3.474 1.328 4.988L2 22l5.211-1.367a9.927 9.927 0 0 0 4.82 1.227h.004c5.515 0 9.969-4.453 9.969-9.969 0-2.664-1.037-5.169-2.921-7.053A9.914 9.914 0 0 0 12.031 2zm5.826 14.132c-.244.687-1.418 1.312-1.954 1.396-.508.078-1.148.111-1.846-.111-.425-.135-.972-.316-1.673-.619-2.944-1.272-4.867-4.236-5.014-4.432-.147-.196-1.199-1.594-1.199-3.041 0-1.447.758-2.159 1.027-2.453.269-.294.587-.367.783-.367.196 0 .391.002.562.01.181.009.423-.069.662.505.244.588.831 2.027.904 2.174.073.147.122.318.024.514-.098.196-.147.318-.293.489-.147.171-.308.383-.44.514-.147.147-.3.306-.129.6.171.294.76 1.253 1.631 2.029 1.12.999 2.065 1.309 2.359 1.456.293.147.465.122.636-.073.171-.196.734-.856.93-1.15.196-.293.391-.244.66-.147.269.098 1.711.807 2.004.953.293.147.489.22.562.342.073.122.073.708-.171 1.395z" />
+          </svg>
+          <span id="submit-order-btn-text" data-i18n="confirmWhatsappOrderBtn">إرسال الطلب عبر واتساب</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة سجل الطلبات وحالات التتبع -->
+  <div id="orders-modal" class="fixed inset-0 bottom-[64px] z-[60] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md awsa-card rounded-3xl p-5 sm:p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-gray-500/20">
+        <h3 data-i18n="ordersModalTitle" class="text-base sm:text-lg font-black text-[#D4AF37]">طلباتي السابقة</h3>
+        <button id="close-orders-modal" type="button" class="w-9 h-9 rounded-xl awsa-soft font-black">✕</button>
+      </div>
+      <div id="orders-history-list" class="space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- حاوية الإشعارات الفورية -->
+  <div id="toast-container" class="fixed top-24 left-1/2 -translate-x-1/2 z-[90] space-y-2 pointer-events-none w-[90%] max-w-sm"></div>
+
+  <!-- شاشة تسجيل الدخول الكاملة -->
+  <section id="auth-screen" class="fixed inset-0 z-[80] overflow-y-auto flex items-center justify-center p-4" style="background-color: var(--bg-matte);">
+    <div class="w-full max-w-md awsa-card rounded-3xl p-6 sm:p-8 space-y-6 my-auto">
+      <div class="flex flex-col items-center text-center space-y-2">
+        <div data-brand-logo class="w-16 h-16 rounded-2xl awsa-gold-btn flex items-center justify-center text-3xl font-black shadow-xl overflow-hidden">
+          A
+        </div>
+        <h2 id="auth-store-title" class="text-xl sm:text-2xl font-black tracking-wider">AWSA LUXE BEAUTY</h2>
+        <p data-i18n="brandSubtitle" class="text-xs font-bold" style="color: var(--text-muted);">
+          أوصا لاكس بيوتي • مستحضرات تجميل وشنط فاخرة
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl awsa-soft">
+        <button type="button" id="auth-tab-phone" data-i18n="authTabPhone" class="py-2.5 rounded-xl awsa-gold-btn text-xs sm:text-sm transition">
+          📱 رقم الجوال
+        </button>
+        <button type="button" id="auth-tab-email" data-i18n="authTabEmail" class="py-2.5 rounded-xl text-xs sm:text-sm font-black transition" style="color: var(--text-muted);">
+          ✉️ البريد الإلكتروني
+        </button>
+      </div>
+
+      <form id="auth-login-form" class="space-y-4">
+        <div>
+          <input id="auth-fullname-input" type="text" placeholder="الاسم الكريم (اختياري)" class="w-full px-4 py-3 rounded-2xl awsa-soft text-xs sm:text-sm font-bold focus:outline-none focus:border-[#D4AF37]" />
+        </div>
+
+        <div id="auth-phone-group" class="space-y-1.5">
+          <label data-i18n="authPhoneLabel" class="block text-xs font-black text-[#D4AF37]">رقم الجوال ومفتاح الدولة</label>
+          <div class="flex items-stretch gap-2" dir="ltr">
+            <select id="auth-country-code" class="w-36 sm:w-40 px-2.5 py-3 rounded-2xl awsa-soft text-xs font-black text-[#D4AF37] focus:outline-none focus:border-[#D4AF37] cursor-pointer">
+            </select>
+            <input id="auth-phone-input" type="tel" inputmode="tel" placeholder="777 000 000" class="flex-1 min-w-0 px-3.5 py-3 rounded-2xl awsa-soft text-xs sm:text-sm font-mono font-bold focus:outline-none focus:border-[#D4AF37]" />
+          </div>
+        </div>
+
+        <div id="auth-email-group" class="hidden space-y-1.5">
+          <label data-i18n="authEmailLabel" class="block text-xs font-black text-[#D4AF37]">البريد الإلكتروني</label>
+          <input id="auth-email-input" type="email" dir="ltr" placeholder="name@example.com" class="w-full px-4 py-3 rounded-2xl awsa-soft text-xs sm:text-sm font-mono font-bold focus:outline-none focus:border-[#D4AF37]" />
+        </div>
+
+        <button type="submit" data-i18n="authSubmitBtn" class="w-full awsa-gold-btn py-3.5 rounded-2xl text-sm shadow-lg">
+          تسجيل الدخول للمتجر
+        </button>
+      </form>
+
+      <div class="space-y-3 pt-1">
+        <div class="relative flex items-center justify-center">
+          <div class="border-t border-gray-500/20 w-full"></div>
+          <span data-i18n="authOrText" class="px-3 text-[11px] font-bold" style="background-color: var(--bg-card); color: var(--text-muted);">أو</span>
+        </div>
+
+        <button type="button" id="auth-guest-btn" data-i18n="authGuestBtn" class="w-full py-3 px-4 rounded-2xl awsa-soft hover:border-[#D4AF37] text-xs sm:text-sm font-black transition flex items-center justify-center gap-2">
+          <span>👤</span>
+          <span>الدخول كزائر</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const SUPABASE_URL = 'https://cjspyxesrzmxkpgpouug.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_jLVljYgiNK1csmBmHn-Dxg_otna7LWS';
+    const STORAGE_BUCKET = 'awsa-assets';
+    const WHATSAPP_NUMBER = '966555924974';
+
+    const isSupabaseConfigured =
+      SUPABASE_URL.startsWith('https://') &&
+      !SUPABASE_URL.includes('YOUR_PROJECT_REF') &&
+      !SUPABASE_ANON_KEY.includes('YOUR_SUPABASE');
+
+    const supabaseClient = isSupabaseConfigured
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    const I18N = {
+      ar: {
+        brandSubtitle: 'أوصا لاكس بيوتي • مستحضرات تجميل وشنط فاخرة',
+        searchPlaceholder: 'ابحث في أوصا لاكس بيوتي عن كريم أساس، شنط فاخرة، درجات لونية...',
+        promoVideosTitle: 'لقطات من AWSA LUXE',
+        browseCategories: 'تصفح حسب القسم',
+        allCategoriesPageTitle: 'أقسام المتجر',
+        showAllCategoriesBtn: 'عرض كل الأقسام',
+        productsAvailable: (n) => `${n} منتجات متوفرة`,
+        noResultsTitle: 'لم يتم العثور على منتجات مطابقة',
+        noResultsDesc: 'جرّب البحث بكلمة أخرى أو اختر قسم "جميع المنتجات"',
+        feat1Title: 'مكونات نباتية فاخرة',
+        feat1Desc: 'تركيبات آمنة ومعتمدة للبشرة',
+        feat2Title: 'شنط وتغليف ملكي',
+        feat2Desc: 'تصاميم حصرية وعينات تجربة',
+        feat3Title: 'تجهيز وتوصيل سريع',
+        feat3Desc: 'تأكيد مباشر وخدمة عملاء متواصلة',
+        footerSub: 'أوصا لاكس بيوتي • مستحضرات تجميل وشنط فاخرة',
+        navHome: 'الرئيسية',
+        navCategories: 'الأقسام',
+        navCart: 'السلة',
+        navOrders: 'طلباتي',
+        navProfile: 'الملف الشخصي',
+        backBtn: 'رجوع',
+        backToStoreBtn: 'العودة للمتجر',
+        profileTitle: 'الملف الشخصي والإعدادات',
+        profileSub: 'تخصيص المظهر واللغة والعملة وإدارة الحساب',
+        activeMemberBadge: 'حساب نشط',
+        guestMemberBadge: 'تم تسجيل الخروج',
+        guestActiveBadge: 'تصفح كزائر',
+        logoutBtn: 'تسجيل الخروج',
+        loginAgainBtn: 'تسجيل الدخول بحساب',
+        authTabPhone: '📱 رقم الجوال',
+        authTabEmail: '✉️ البريد الإلكتروني',
+        authPhoneLabel: 'رقم الجوال ومفتاح الدولة',
+        authEmailLabel: 'البريد الإلكتروني',
+        authNamePh: 'الاسم الكريم (اختياري)',
+        authSubmitBtn: 'تسجيل الدخول للمتجر',
+        authOrText: 'أو',
+        authGuestBtn: 'الدخول كزائر',
+        toastAuthPhoneRequired: 'يرجى إدخال رقم الجوال للمتابعة',
+        toastAuthEmailRequired: 'يرجى إدخال بريد إلكتروني صحيح للمتابعة',
+        toastAuthWelcome: (name) => `أهلاً بك ${name} في أوصا لاكس بيوتي`,
+        toastLoginRequiredCart: 'يرجى تسجيل الدخول أولاً لعرض السلة وإتمام الطلب',
+        toastLoginRequiredOrders: 'يرجى تسجيل الدخول أولاً لعرض طلباتك السابقة واللاحقة',
+        toastLoggedOut: 'تم تسجيل الخروج من حسابك بنجاح',
+        themeLabel: 'مظهر التطبيق (Theme)',
+        themeDark: 'الوضع الداكن',
+        themeLight: 'الوضع الفاتح',
+        languageLabel: 'لغة التطبيق (Language)',
+        currencyLabel: 'عملة عرض الأسعار',
+        notificationsTitle: 'الإشعارات والعروض',
+        noNotificationsYet: 'لا توجد إشعارات جديدة حالياً',
+        orderStatusNotifTitle: (orderNum, statusLabel) => `📦 تحديث حالة الطلب #${orderNum}`,
+        orderStatusNotifDesc: (orderNum, statusLabel) => `أصبحت حالة طلبك رقم #${orderNum} الآن: ${statusLabel}.`,
+        notif1Title: '✨ وصل حديثاً: تشكيلة الشنط الملكية',
+        notif1Desc: 'اكتشفي أحدث تصاميم الشنط الفاخرة ومستحضرات التجميل النباتية من أوصا لاكس بيوتي.',
+        notif2Title: '🎁 عينات تجربة مجانية مع كل طلب',
+        notif2Desc: 'احصلي على طقم عينات الدرجات اللونية وتغليف إهداء فاخر عند طلبك اليوم.',
+        swipeHint: 'اسحب يميناً أو يساراً لتقليب صور المنتج',
+        priceLabel: 'السعر شامل التغليف الملكي',
+        inStockLabel: '● متوفر في المخزون',
+        outOfStockLabel: '● نفدت الكمية حالياً',
+        chooseShadeLabel: 'درجات الألوان المتوفرة:',
+        productDescHeading: 'وصف المنتج والمواصفات',
+        returnPolicyHeading: 'سياسة الاسترجاع والاستبدال',
+        returnPolicyBody: 'نضمن لكِ في أوصا لاكس بيوتي جودة وأصالة جميع المنتجات 100%. يحق للعميل استبدال أو استرجاع المنتج خلال 7 أيام من تاريخ الاستلام بشرط أن يكون المنتج في حالته الأصلية وغير مفتوح مع كامل ملحقاته وتغليفه الملكي.',
+        addToCartBtn: 'إضافة إلى سلة التسوق',
+        quickAddBtn: 'أضف للسلة',
+        viewDetailsBtn: 'التفاصيل',
+        cartTitle: 'سلة التسوق',
+        cartSub: 'مراجعة المنتجات وإتمام الطلب',
+        emptyCartMsg: 'سلة التسوق فارغة حالياً',
+        deliveryLabel: 'التوصيل والتغليف الملكي:',
+        includedLabel: 'مشمول',
+        finalTotalLabel: 'الإجمالي النهائي:',
+        custNamePh: 'الاسم الكامل *',
+        custPhonePh: 'رقم الجوال *',
+        custCityPh: 'المدينة (اختياري)',
+        custStreetPh: 'الشارع / الحي (اختياري)',
+        custAddressPh: 'تفاصيل العنوان / ملاحظات (اختياري)',
+        paymentMethodLabel: 'طريقة الدفع',
+        payCashLabel: 'الدفع عند الاستلام',
+        payTransferLabel: 'تحويل',
+        confirmWhatsappOrderBtn: 'إرسال الطلب عبر واتساب',
+        sendingOrderBtn: 'جاري ارسال الطلب',
+        ordersModalTitle: 'طلباتي السابقة',
+        noOrdersYet: 'لا توجد طلبات مسجلة حتى الآن',
+        orderNumberLabel: 'رقم الطلب',
+        statusPending: 'قيد التجهيز',
+        statusConfirmed: 'تم التأكيد',
+        statusShipped: 'جاري التوصيل',
+        statusDelivered: 'تم التسليم',
+        statusCancelled: 'ملغي',
+        toastAddedToCart: 'تمت الإضافة إلى سلة التسوق',
+        toastOrderSent: 'تم حفظ الطلب والمنتجات والسعر في الإدارة وفتح واتساب',
+        toastOrderSaveError: 'تعذر حفظ الطلب في قاعدة البيانات',
+        toastOrderItemsError: 'تم حفظ الطلب ولكن تعذر حفظ أصناف الطلب في order_items',
+        toastCurrencyChanged: (label) => `تم تحويل الأسعار إلى ${label}`,
+        toastThemeDark: 'تم تفعيل الوضع الداكن الفاخر',
+        toastThemeLight: 'تم تفعيل الوضع الفاتح العاجي'
+      },
+      en: {
+        brandSubtitle: 'AWSA LUXE BEAUTY • Luxury Cosmetics & Handbags',
+        searchPlaceholder: 'Search AWSA LUXE BEAUTY for foundation, handbags, shades...',
+        promoVideosTitle: 'AWSA LUXE Showcase',
+        browseCategories: 'Browse by Category',
+        allCategoriesPageTitle: 'Store Categories',
+        showAllCategoriesBtn: 'Show All Categories',
+        productsAvailable: (n) => `${n} products available`,
+        noResultsTitle: 'No matching products found',
+        noResultsDesc: 'Try searching with another keyword or select "All Products"',
+        feat1Title: 'Luxury Botanical Formulas',
+        feat1Desc: 'Safe, skin-loving certified ingredients',
+        feat2Title: 'Royal Handbags & Packaging',
+        feat2Desc: 'Exclusive designs & tester kits',
+        feat3Title: 'Fast Preparation & Delivery',
+        feat3Desc: 'Direct confirmation & dedicated support',
+        footerSub: 'AWSA LUXE BEAUTY • Luxury Cosmetics & Handbags',
+        navHome: 'Home',
+        navCategories: 'Categories',
+        navCart: 'Cart',
+        navOrders: 'My Orders',
+        navProfile: 'Profile',
+        backBtn: 'Back',
+        backToStoreBtn: 'Back to Store',
+        profileTitle: 'Profile & Settings',
+        profileSub: 'Customize theme, language, currency & account',
+        activeMemberBadge: 'Active Account',
+        guestMemberBadge: 'Logged Out',
+        guestActiveBadge: 'Guest Mode',
+        logoutBtn: 'Log Out',
+        loginAgainBtn: 'Sign In to Account',
+        authTabPhone: '📱 Phone Number',
+        authTabEmail: '✉️ Email Address',
+        authPhoneLabel: 'Phone Number & Country Code',
+        authEmailLabel: 'Email Address',
+        authNamePh: 'Full Name (Optional)',
+        authSubmitBtn: 'Sign In to Store',
+        authOrText: 'OR',
+        authGuestBtn: 'Continue as Guest',
+        toastAuthPhoneRequired: 'Please enter your phone number to continue',
+        toastAuthEmailRequired: 'Please enter a valid email address to continue',
+        toastAuthWelcome: (name) => `Welcome ${name} to AWSA LUXE BEAUTY`,
+        toastLoginRequiredCart: 'Please sign in first to view your shopping bag',
+        toastLoginRequiredOrders: 'Please sign in first to view your orders',
+        toastLoggedOut: 'You have been logged out successfully',
+        themeLabel: 'App Appearance (Theme)',
+        themeDark: 'Dark Mode',
+        themeLight: 'Light Mode',
+        languageLabel: 'App Language',
+        currencyLabel: 'Display Currency',
+        notificationsTitle: 'Notifications & Offers',
+        noNotificationsYet: 'No new notifications right now',
+        orderStatusNotifTitle: (orderNum, statusLabel) => `📦 Order #${orderNum} Status Update`,
+        orderStatusNotifDesc: (orderNum, statusLabel) => `Your order #${orderNum} is now: ${statusLabel}.`,
+        notif1Title: '✨ New Arrival: Royal Handbag Collection',
+        notif1Desc: 'Discover the latest luxury handbags and botanical cosmetics from AWSA LUXE BEAUTY.',
+        notif2Title: '🎁 Complimentary Tester Kit on Every Order',
+        notif2Desc: 'Receive a shade sample set and luxury gift wrapping with your order today.',
+        swipeHint: 'Swipe left or right to browse product photos',
+        priceLabel: 'Price includes royal packaging',
+        inStockLabel: '● In Stock',
+        outOfStockLabel: '● Out of Stock',
+        chooseShadeLabel: 'Available Shades / Colors:',
+        productDescHeading: 'Product Description & Specifications',
+        returnPolicyHeading: 'Return & Exchange Policy',
+        returnPolicyBody: 'At AWSA LUXE BEAUTY, we guarantee 100% authenticity and quality. Customers may exchange or return any item within 7 days of delivery provided it remains unopened in its original condition with all accessories and royal packaging.',
+        addToCartBtn: 'Add to Shopping Bag',
+        quickAddBtn: 'Add',
+        viewDetailsBtn: 'Details',
+        cartTitle: 'Shopping Bag',
+        cartSub: 'Review items & complete your order',
+        emptyCartMsg: 'Your shopping bag is currently empty',
+        deliveryLabel: 'Delivery & Royal Packaging:',
+        includedLabel: 'Included',
+        finalTotalLabel: 'Final Total:',
+        custNamePh: 'Full Name *',
+        custPhonePh: 'Phone Number *',
+        custCityPh: 'City (Optional)',
+        custStreetPh: 'Street / District (Optional)',
+        custAddressPh: 'Address details / notes (Optional)',
+        paymentMethodLabel: 'Payment Method',
+        payCashLabel: 'Cash on Delivery',
+        payTransferLabel: 'Bank / Wallet Transfer',
+        confirmWhatsappOrderBtn: 'Send Order via WhatsApp',
+        sendingOrderBtn: 'Sending order',
+        ordersModalTitle: 'My Orders History',
+        noOrdersYet: 'No orders placed yet',
+        orderNumberLabel: 'Order #',
+        statusPending: 'Preparing',
+        statusConfirmed: 'Confirmed',
+        statusShipped: 'Out for Delivery',
+        statusDelivered: 'Delivered',
+        statusCancelled: 'Cancelled',
+        toastAddedToCart: 'Added to shopping bag',
+        toastOrderSent: 'Order, items & total saved to Admin Panel and WhatsApp opened',
+        toastOrderSaveError: 'Could not save order to database',
+        toastOrderItemsError: 'Order saved, but failed saving items to order_items',
+        toastCurrencyChanged: (label) => `Prices switched to ${label}`,
+        toastThemeDark: 'Luxury Dark Mode enabled',
+        toastThemeLight: 'Ivory Light Mode enabled'
+      }
+    };
+
+    const COUNTRY_CODES = [
+      { code: '+967', flag: '🇾🇪', nameAr: 'اليمن', nameEn: 'Yemen' },
+      { code: '+966', flag: '🇸🇦', nameAr: 'السعودية', nameEn: 'Saudi Arabia' },
+      { code: '+971', flag: '🇦🇪', nameAr: 'الإمارات', nameEn: 'UAE' },
+      { code: '+968', flag: '🇴🇲', nameAr: 'عُمان', nameEn: 'Oman' },
+      { code: '+965', flag: '🇰🇼', nameAr: 'الكويت', nameEn: 'Kuwait' },
+      { code: '+974', flag: '🇶🇦', nameAr: 'قطر', nameEn: 'Qatar' },
+      { code: '+973', flag: '🇧🇭', nameAr: 'البحرين', nameEn: 'Bahrain' },
+      { code: '+962', flag: '🇯🇴', nameAr: 'الأردن', nameEn: 'Jordan' },
+      { code: '+964', flag: '🇮🇶', nameAr: 'العراق', nameEn: 'Iraq' },
+      { code: '+20', flag: '🇪🇬', nameAr: 'مصر', nameEn: 'Egypt' },
+      { code: '+961', flag: '🇱🇧', nameAr: 'لبنان', nameEn: 'Lebanon' },
+      { code: '+970', flag: '🇵🇸', nameAr: 'فلسطين', nameEn: 'Palestine' },
+      { code: '+963', flag: '🇸🇾', nameAr: 'سوريا', nameEn: 'Syria' },
+      { code: '+249', flag: '🇸🇩', nameAr: 'السودان', nameEn: 'Sudan' },
+      { code: '+218', flag: '🇱🇾', nameAr: 'ليبيا', nameEn: 'Libya' },
+      { code: '+216', flag: '🇹🇳', nameAr: 'تونس', nameEn: 'Tunisia' },
+      { code: '+213', flag: '🇩🇿', nameAr: 'الجزائر', nameEn: 'Algeria' },
+      { code: '+212', flag: '🇲🇦', nameAr: 'المغرب', nameEn: 'Morocco' },
+      { code: '+90', flag: '🇹🇷', nameAr: 'تركيا', nameEn: 'Turkey' },
+      { code: '+44', flag: '🇬🇧', nameAr: 'بريطانيا', nameEn: 'UK' },
+      { code: '+1', flag: '🇺🇸', nameAr: 'أمريكا / كندا', nameEn: 'USA / Canada' },
+      { code: '+49', flag: '🇩🇪', nameAr: 'ألمانيا', nameEn: 'Germany' },
+      { code: '+33', flag: '🇫🇷', nameAr: 'فرنسا', nameEn: 'France' },
+      { code: '+60', flag: '🇲🇾', nameAr: 'ماليزيا', nameEn: 'Malaysia' },
+      { code: '+91', flag: '🇮🇳', nameAr: 'الهند', nameEn: 'India' }
+    ];
+
+    const AUTH_STORAGE_KEY = 'awsa_luxe_session_v1';
+    const USER_DATA_PREFIX = 'awsa_luxe_user_data_';
+
+    const CURRENCIES = {
+      YER: { rate: 1, symbolAr: 'ر.ي', symbolEn: 'YER', labelAr: 'ريال يمني (YER)', labelEn: 'Yemeni Rial (YER)', decimals: 0 },
+      SAR: { rate: 140, symbolAr: 'ر.س', symbolEn: 'SAR', labelAr: 'ريال سعودي (SAR)', labelEn: 'Saudi Riyal (SAR)', decimals: 2 },
+      USD: { rate: 530, symbolAr: '$', symbolEn: '$', labelAr: 'دولار أمريكي (USD)', labelEn: 'US Dollar (USD)', decimals: 2 }
+    };
+
+    let BANNER_SLIDES = [
+      {
+        tagAr: 'إصدار حصري • AWSA LUXE',
+        tagEn: 'EXCLUSIVE EDITION • AWSA LUXE',
+        titleAr: '',
+        titleEn: '',
+        descAr: '',
+        descEn: '',
+        ctaAr: 'تسوّقي الآن',
+        ctaEn: 'Shop Now',
+        cat: 'all',
+        caption: 'AWSA LUXE',
+        imageUrl: ''
+      }
+    ];
+
+    let PROMO_VIDEOS = [];
+
+    const FALLBACK_CATEGORIES = [
+      { id: 'all', labelAr: 'جميع المنتجات', labelEn: 'All Products', icon: '✨', imageUrl: '', subtitleAr: 'كافة التشكيلات الفاخرة', subtitleEn: 'Complete Luxury Collection' }
+    ];
+
+    const FALLBACK_PRODUCTS = [];
+
+    const state = {
+      lang: 'ar',
+      theme: 'dark',
+      currency: 'YER',
+      paymentMethod: 'cash',
+      categories: [...FALLBACK_CATEGORIES],
+      products: [...FALLBACK_PRODUCTS],
+      activeCategory: 'all',
+      searchQuery: '',
+      bannerIndex: 0,
+      cart: [],
+      orders: [],
+      notifications: [],
+      unreadNotificationsCount: 0,
+      activeProduct: null,
+      selectedShadeIndex: 0,
+      detailQty: 1,
+      activeImageIndex: 0,
+      selectedCatInPage: null,
+      isLoggedIn: false,
+      authMethod: 'phone',
+      userSession: null,
+      pendingAction: null,
+      ordersRealtimeChannel: null,
+      ordersPollTimer: null
+    };
+
+    function extractRawMediaString(val) {
+      if (!val) return '';
+      if (typeof val === 'string') return val.trim();
+      if (Array.isArray(val) && val.length > 0) {
+        return extractRawMediaString(val[0]);
+      }
+      if (typeof val === 'object') {
+        return extractRawMediaString(
+          val.thumb || val.url || val.publicUrl || val.public_url || val.imageUrl || val.image_url ||
+          val.iconUrl || val.icon_url || val.videoUrl || val.video_url ||
+          val.src || val.path || val.image || val.icon || val.thumbnail || val.photo || ''
+        );
+      }
+      return '';
+    }
+
+    function looksLikeRawFilename(str) {
+      if (!str) return false;
+      const clean = String(str).trim();
+      if (/^https?:\/\//i.test(clean) || clean.startsWith('data:')) return false;
+      return /\.(jpe?g|png|webp|gif|bmp|svg|mp4|webm|mov)$/i.test(clean) || /^[a-z0-9_-]+\.(jpe?g|png|webp|gif|mp4|mov)$/i.test(clean);
+    }
+
+    function cleanPromoText(rawText, fallbackText = '') {
+      if (!rawText || typeof rawText !== 'string') return fallbackText;
+      const trimmed = rawText.trim();
+      if (!trimmed || looksLikeRawFilename(trimmed)) return fallbackText;
+      return trimmed;
+    }
+
+    function resolveSupabaseMediaUrl(rawInput) {
+      const trimmed = extractRawMediaString(rawInput);
+      if (!trimmed) return '';
+      if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('data:image/') || trimmed.startsWith('data:video/')) {
+        return trimmed;
+      }
+      if (supabaseClient) {
+        const cleanPath = trimmed
+          .replace(/^\/+/, '')
+          .replace(/^storage\/v1\/object\/public\/awsa-assets\//, '')
+          .replace(/^awsa-assets\//, '');
+        const { data } = supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(cleanPath);
+        return data?.publicUrl || '';
+      }
+      return '';
+    }
+
+    function resolveSupabaseImageUrl(rawInput) {
+      return resolveSupabaseMediaUrl(rawInput);
+    }
+
+    function applyBrandLogo(logoUrl) {
+      const resolved = resolveSupabaseImageUrl(logoUrl);
+      document.querySelectorAll('[data-brand-logo]').forEach((box) => {
+        if (resolved) {
+          box.innerHTML = `<img src="${resolved}" alt="AWSA Brand Logo" class="w-full h-full object-cover" />`;
+        } else {
+          box.innerHTML = `<span>A</span>`;
+        }
+      });
+    }
+
+    function parseJsonArrayField(field) {
+      if (Array.isArray(field)) return field;
+      if (typeof field === 'string' && field.trim().startsWith('[')) {
+        try {
+          const parsed = JSON.parse(field);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {}
+      }
+      return [];
+    }
+
+    function normalizeSupabaseProduct(row) {
+      let rawImages = [];
+      if (Array.isArray(row.images)) rawImages = row.images;
+      else if (typeof row.images === 'string' && row.images.trim().startsWith('[')) {
+        try { rawImages = JSON.parse(row.images); } catch (_) {}
+      } else if (Array.isArray(row.image_urls)) rawImages = row.image_urls;
+
+      const primaryImg = resolveSupabaseImageUrl(
+        row.thumb || row.image_url || row.image || row.thumbnail || row.photo || rawImages[0] || ''
+      );
+      const galleryItems = [];
+
+      if (rawImages.length > 0) {
+        rawImages.forEach((img, i) => {
+          const url = resolveSupabaseImageUrl(img);
+          if (url) {
+            galleryItems.push({
+              imageUrl: url,
+              labelAr: cleanPromoText(img?.labelAr, `صورة ${i + 1}`),
+              labelEn: cleanPromoText(img?.labelEn, `Photo ${i + 1}`),
+              accent: '#D4AF37'
+            });
+          }
+        });
+      }
+
+      if (galleryItems.length === 0) {
+        galleryItems.push({
+          imageUrl: primaryImg,
+          labelAr: cleanPromoText(row.name_ar || row.name, 'صورة المنتج'),
+          labelEn: cleanPromoText(row.name_en || row.name, 'Product Image'),
+          accent: '#D4AF37'
+        });
+      }
+
+      let rawShades = [];
+      if (Array.isArray(row.shades)) rawShades = row.shades;
+      else if (typeof row.shades === 'string' && row.shades.trim().startsWith('[')) {
+        try { rawShades = JSON.parse(row.shades); } catch (_) {}
+      } else if (Array.isArray(row.colors)) rawShades = row.colors;
+
+      const normalizedShades = rawShades.length > 0
+        ? rawShades.map((sh, idx) => ({
+            code: sh.code || `S${idx + 1}`,
+            nameAr: sh.nameAr || sh.name_ar || sh.name || `درجة ${idx + 1}`,
+            nameEn: sh.nameEn || sh.name_en || sh.name || `Shade ${idx + 1}`,
+            hex: sh.hex || sh.color || '#D4AF37'
+          }))
+        : [{ code: 'STD', nameAr: 'الدرجة القياسية', nameEn: 'Standard Edition', hex: '#D4AF37' }];
+
+      const catKey = String(row.category_id || row.category || 'general').trim();
+
+      return {
+        id: String(row.id),
+        category: catKey,
+        categoryNameAr: row.category_name_ar || row.category || 'منتجات أوصا',
+        categoryNameEn: row.category_name_en || row.category || 'AWSA Products',
+        titleAr: row.name_ar || row.title_ar || row.name || 'منتج أوصا الفاخر',
+        titleEn: row.name_en || row.title_en || row.name || 'AWSA Luxury Product',
+        priceYer: Number(row.price_yer ?? row.price ?? row.selling_price ?? 0),
+        stock: Number(row.stock ?? row.quantity ?? row.qty ?? 100),
+        rating: String(row.rating || '4.9'),
+        reviews: Number(row.reviews_count || 65),
+        descAr: row.description_ar || row.desc_ar || row.description || 'منتج فاخر من تشكيلة AWSA LUXE BEAUTY.',
+        descEn: row.description_en || row.desc_en || row.description || 'Luxury product from the AWSA LUXE BEAUTY collection.',
+        shades: normalizedShades,
+        gallery: galleryItems
+      };
+    }
+
+    async function loadStoreDataFromSupabase() {
+      if (!supabaseClient) {
+        renderBanner();
+        renderPromoVideos();
+        renderCategoriesBar();
+        renderProductsGrid();
+        renderCategoriesPage();
+        renderNotificationsModal();
+        return;
+      }
+
+      try {
+        const { data: settingsRows } = await supabaseClient
+          .from('erp_store_settings')
+          .select('*')
+          .limit(1);
+
+        if (settingsRows && settingsRows.length > 0) {
+          const cfg = settingsRows[0];
+          if (Number(cfg.sar_rate) > 0) CURRENCIES.SAR.rate = Number(cfg.sar_rate);
+          if (Number(cfg.usd_rate) > 0) CURRENCIES.USD.rate = Number(cfg.usd_rate);
+
+          if (cfg.store_name || cfg.brand_name) {
+            const titleText = cfg.store_name || cfg.brand_name;
+            document.getElementById('header-store-title').textContent = titleText;
+            const authTitle = document.getElementById('auth-store-title');
+            if (authTitle) authTitle.textContent = titleText;
+          }
+
+          const rawLogo = cfg.logo_url || cfg.store_logo || cfg.brand_logo || cfg.app_logo || cfg.logo || '';
+          applyBrandLogo(rawLogo);
+
+          let rawBanners = [];
+          const bannerCandidates = [cfg.promo_banners, cfg.banners, cfg.hero_banners, cfg.store_banners, cfg.slides];
+          for (const cand of bannerCandidates) {
+            const parsed = parseJsonArrayField(cand);
+            if (parsed.length > 0) {
+              rawBanners = parsed;
+              break;
+            }
+          }
+
+          const singleBannerImg = resolveSupabaseImageUrl(cfg.banner_url || cfg.banner_image || cfg.hero_image || cfg.promo_image || '');
+          const globalPromoText = cleanPromoText(cfg.promo_text || cfg.banner_text || cfg.promo_caption || cfg.banner_title || '', '');
+
+          if (rawBanners.length > 0) {
+            BANNER_SLIDES = rawBanners.map((b) => {
+              const imgUrl = resolveSupabaseImageUrl(b.imageUrl || b.image_url || b.banner_url || b.image || b.url || singleBannerImg);
+              const userWrittenTextAr = cleanPromoText(
+                b.promoText ?? b.promo_text ?? b.caption ?? b.text ?? b.subtitle ?? b.descAr ?? b.desc_ar ?? b.description ?? b.titleAr ?? b.title_ar ?? b.title ?? '',
+                globalPromoText
+              );
+              const userWrittenTextEn = cleanPromoText(
+                b.promoText ?? b.promo_text ?? b.caption ?? b.text ?? b.subtitle ?? b.descEn ?? b.desc_en ?? b.description ?? b.titleEn ?? b.title_en ?? b.title ?? '',
+                userWrittenTextAr
+              );
+              return {
+                tagAr: cleanPromoText(b.tagAr || b.tag_ar || b.tag, 'إصدار حصري • AWSA LUXE'),
+                tagEn: cleanPromoText(b.tagEn || b.tag_en || b.tag, 'EXCLUSIVE EDITION • AWSA LUXE'),
+                titleAr: userWrittenTextAr,
+                titleEn: userWrittenTextEn,
+                descAr: '',
+                descEn: '',
+                ctaAr: cleanPromoText(b.ctaAr || b.cta, 'تسوّقي الآن'),
+                ctaEn: cleanPromoText(b.ctaEn || b.cta, 'Shop Now'),
+                cat: b.cat || b.category_id || b.category || 'all',
+                caption: 'AWSA LUXE',
+                imageUrl: imgUrl
+              };
+            });
+          } else if (singleBannerImg || globalPromoText) {
+            BANNER_SLIDES = [{
+              tagAr: 'إصدار حصري • AWSA LUXE',
+              tagEn: 'EXCLUSIVE EDITION • AWSA LUXE',
+              titleAr: globalPromoText,
+              titleEn: globalPromoText,
+              descAr: '',
+              descEn: '',
+              ctaAr: 'تسوّقي الآن',
+              ctaEn: 'Shop Now',
+              cat: 'all',
+              caption: 'AWSA LUXE',
+              imageUrl: singleBannerImg
+            }];
+          }
+
+          let rawVideos = [];
+          const videoCandidates = [cfg.promo_videos, cfg.promoVideos, cfg.videos, cfg.store_videos];
+          for (const cand of videoCandidates) {
+            const parsed = parseJsonArrayField(cand);
+            if (parsed.length > 0) {
+              rawVideos = parsed;
+              break;
+            }
+          }
+
+          const singleVideoUrl = resolveSupabaseMediaUrl(cfg.promo_video_url || cfg.video_url || cfg.videoUrl || '');
+          if (rawVideos.length > 0) {
+            PROMO_VIDEOS = rawVideos
+              .map((v, i) => {
+                const vUrl = resolveSupabaseMediaUrl(v.videoUrl || v.video_url || v.url || v.src || v);
+                if (!vUrl) return null;
+                const textAr = cleanPromoText(v.promoText ?? v.promo_text ?? v.caption ?? v.title ?? v.descAr ?? '', '');
+                const textEn = cleanPromoText(v.promoText ?? v.promo_text ?? v.caption ?? v.title ?? v.descEn ?? '', textAr);
+                return { id: v.id || `vid_${i}`, url: vUrl, textAr, textEn };
+              })
+              .filter(Boolean);
+          } else if (singleVideoUrl) {
+            PROMO_VIDEOS = [{
+              id: 'vid_main',
+              url: singleVideoUrl,
+              textAr: cleanPromoText(cfg.promo_video_text || cfg.video_caption || '', ''),
+              textEn: cleanPromoText(cfg.promo_video_text || cfg.video_caption || '', '')
+            }];
+          } else {
+            PROMO_VIDEOS = [];
+          }
+        }
+
+        const { data: prodRows, error: prodErr } = await supabaseClient
+          .from('products')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (!prodErr && Array.isArray(prodRows) && prodRows.length > 0) {
+          state.products = prodRows
+            .filter((r) => r.is_active !== false && r.show_in_store !== false)
+            .map(normalizeSupabaseProduct);
+        }
+
+        const { data: catRows, error: catErr } = await supabaseClient
+          .from('categories')
+          .select('*')
+          .order('sort_order', { ascending: true });
+
+        const allCategoryObj = {
+          id: 'all',
+          labelAr: 'جميع المنتجات',
+          labelEn: 'All Products',
+          icon: '✨',
+          imageUrl: '',
+          subtitleAr: 'كافة التشكيلات الفاخرة',
+          subtitleEn: 'Complete Luxury Collection'
+        };
+
+        if (!catErr && Array.isArray(catRows) && catRows.length > 0) {
+          const activeCats = catRows.filter((c) => c.is_active !== false);
+          const mappedCats = activeCats.map((c) => {
+            const rawMediaCandidate =
+              c.thumb || c.image_url || c.icon_url || c.image || c.icon ||
+              c.thumbnail || c.photo || c.avatar || c.url || c.src || c.path || '';
+            const resolvedImg = resolveSupabaseImageUrl(rawMediaCandidate);
+            const rawStr = typeof rawMediaCandidate === 'string' ? rawMediaCandidate.trim() : '';
+            const isEmojiIcon =
+              rawStr.length > 0 &&
+              rawStr.length <= 4 &&
+              !rawStr.includes('/') &&
+              !rawStr.startsWith('data:') &&
+              !/^[a-z0-9_-]+$/i.test(rawStr);
+
+            return {
+              id: String(c.id || c.slug || c.name_ar || c.name),
+              labelAr: c.name_ar || c.name || 'قسم',
+              labelEn: c.name_en || c.name_ar || c.name || 'Category',
+              icon: isEmojiIcon ? rawStr : '✨',
+              imageUrl: resolvedImg,
+              subtitleAr: cleanPromoText(c.description_ar, 'تشكيلة مختارة بعناية'),
+              subtitleEn: cleanPromoText(c.description_en, 'Curated Luxury Selection')
+            };
+          });
+          state.categories = [allCategoryObj, ...mappedCats];
+        } else {
+          const catMap = new Map();
+          state.products.forEach((p) => {
+            if (!catMap.has(p.category)) {
+              catMap.set(p.category, {
+                id: p.category,
+                labelAr: p.categoryNameAr,
+                labelEn: p.categoryNameEn,
+                icon: '✨',
+                imageUrl: p.gallery[0]?.imageUrl || '',
+                subtitleAr: 'تشكيلة AWSA LUXE',
+                subtitleEn: 'AWSA LUXE Collection'
+              });
+            }
+          });
+          if (catMap.size > 0) {
+            state.categories = [allCategoryObj, ...Array.from(catMap.values())];
+          }
+        }
+      } catch (err) {
+        console.warn('Supabase sync fallback active:', err);
+      }
+
+      renderBanner();
+      renderPromoVideos();
+      renderCategoriesBar();
+      renderProductsGrid();
+      renderCategoriesPage();
+      renderNotificationsModal();
+      updateCartUI();
+    }
+
+    function normalizeOrderStatus(rawStatus) {
+      const s = String(rawStatus || 'pending').toLowerCase().trim();
+      if (['confirmed', 'approved', 'accepted', 'مؤكد', 'تم التأكيد'].includes(s)) return 'confirmed';
+      if (['shipped', 'shipping', 'delivery', 'out_for_delivery', 'جاري التوصيل', 'تم الشحن'].includes(s)) return 'shipped';
+      if (['delivered', 'completed', 'done', 'مكتمل', 'تم التسليم'].includes(s)) return 'delivered';
+      if (['cancelled', 'canceled', 'rejected', 'ملغي', 'مرفوض'].includes(s)) return 'cancelled';
+      return 'pending';
+    }
+
+    function getStatusBadgeInfo(statusKey) {
+      const dict = t();
+      const normalized = normalizeOrderStatus(statusKey);
+      if (normalized === 'confirmed') return { label: dict.statusConfirmed, cls: 'bg-sky-500/15 text-sky-400' };
+      if (normalized === 'shipped') return { label: dict.statusShipped, cls: 'bg-amber-500/15 text-amber-400' };
+      if (normalized === 'delivered') return { label: dict.statusDelivered, cls: 'bg-emerald-500/15 text-emerald-400' };
+      if (normalized === 'cancelled') return { label: dict.statusCancelled, cls: 'bg-red-500/15 text-red-400' };
+      return { label: dict.statusPending, cls: 'bg-[#D4AF37]/20 text-[#D4AF37]' };
+    }
+
+    function normalizePhoneDigits(phoneStr) {
+      return String(phoneStr || '').replace(/\D/g, '');
+    }
+
+    function isSameCustomerPhone(phoneA, phoneB) {
+      const a = normalizePhoneDigits(phoneA);
+      const b = normalizePhoneDigits(phoneB);
+      if (!a || !b) return false;
+      if (a === b) return true;
+      const tailA = a.length >= 8 ? a.slice(-8) : a;
+      const tailB = b.length >= 8 ? b.slice(-8) : b;
+      return tailA === tailB;
+    }
+
+    function isAuthenticatedMember() {
+      return Boolean(state.userSession && state.userSession.loggedIn && state.userSession.method !== 'guest');
+    }
+
+    function getCurrentUserKey() {
+      if (!isAuthenticatedMember()) return null;
+      const rawId = state.userSession.phone || state.userSession.email || state.userSession.name;
+      return rawId ? rawId.trim().toLowerCase() : null;
+    }
+
+    function persistUserStoreData() {
+      const key = getCurrentUserKey();
+      if (!key) return;
+      try {
+        localStorage.setItem(USER_DATA_PREFIX + key, JSON.stringify({
+          cart: state.cart,
+          orders: state.orders,
+          notifications: state.notifications,
+          unreadNotificationsCount: state.unreadNotificationsCount,
+          customerProfile: {
+            name: document.getElementById('cust-name')?.value || state.userSession.name || '',
+            phone: document.getElementById('cust-phone')?.value || state.userSession.phone || '',
+            city: document.getElementById('cust-city')?.value || '',
+            street: document.getElementById('cust-street')?.value || '',
+            address: document.getElementById('cust-address')?.value || ''
+          }
+        }));
+      } catch (_) {}
+    }
+
+    function updateNotificationBadgeUI() {
+      const dot = document.getElementById('notif-dot');
+      if (!dot) return;
+      if (state.unreadNotificationsCount > 0) {
+        dot.classList.remove('hidden');
+      } else {
+        dot.classList.add('hidden');
+      }
+    }
+
+    function pushOrderStatusNotification(orderNumber, newStatusKey, options = {}) {
+      const { showPopupToast = true, markUnread = true } = options;
+      const normalized = normalizeOrderStatus(newStatusKey);
+      const dict = t();
+      const badge = getStatusBadgeInfo(normalized);
+      const cleanOrderNum = String(orderNumber || '').replace(/^#/, '');
+
+      const notifItem = {
+        id: `ord_${cleanOrderNum}_${normalized}_${Date.now()}`,
+        type: 'order_status',
+        orderNumber: cleanOrderNum,
+        status: normalized,
+        titleAr: I18N.ar.orderStatusNotifTitle(cleanOrderNum, getStatusBadgeInfoAr(normalized)),
+        descAr: I18N.ar.orderStatusNotifDesc(cleanOrderNum, getStatusBadgeInfoAr(normalized)),
+        titleEn: I18N.en.orderStatusNotifTitle(cleanOrderNum, getStatusBadgeInfoEn(normalized)),
+        descEn: I18N.en.orderStatusNotifDesc(cleanOrderNum, getStatusBadgeInfoEn(normalized)),
+        time: new Date().toLocaleTimeString(state.lang === 'en' ? 'en-US' : 'ar-SA', {
+          hour: '2-digit',
+          minute: '2-digit'
+        }),
+        read: !markUnread
+      };
+
+      state.notifications.unshift(notifItem);
+      if (state.notifications.length > 30) {
+        state.notifications = state.notifications.slice(0, 30);
+      }
+      if (markUnread) {
+        state.unreadNotificationsCount += 1;
+      }
+
+      persistUserStoreData();
+      updateNotificationBadgeUI();
+      renderNotificationsModal();
+
+      if (showPopupToast) {
+        showToast(`${dict.orderStatusNotifTitle(cleanOrderNum, badge.label)} • ${badge.label}`);
+      }
+    }
+
+    function getStatusBadgeInfoAr(statusKey) {
+      const normalized = normalizeOrderStatus(statusKey);
+      if (normalized === 'confirmed') return I18N.ar.statusConfirmed;
+      if (normalized === 'shipped') return I18N.ar.statusShipped;
+      if (normalized === 'delivered') return I18N.ar.statusDelivered;
+      if (normalized === 'cancelled') return I18N.ar.statusCancelled;
+      return I18N.ar.statusPending;
+    }
+
+    function getStatusBadgeInfoEn(statusKey) {
+      const normalized = normalizeOrderStatus(statusKey);
+      if (normalized === 'confirmed') return I18N.en.statusConfirmed;
+      if (normalized === 'shipped') return I18N.en.statusShipped;
+      if (normalized === 'delivered') return I18N.en.statusDelivered;
+      if (normalized === 'cancelled') return I18N.en.statusCancelled;
+      return I18N.en.statusPending;
+    }
+
+    function renderNotificationsModal() {
+      const list = document.getElementById('notifications-list');
+      if (!list) return;
+      const isEn = state.lang === 'en';
+      const dict = t();
+
+      const orderNotifsHTML = state.notifications.map((n) => {
+        const title = isEn ? (n.titleEn || n.titleAr) : (n.titleAr || n.titleEn);
+        const desc = isEn ? (n.descEn || n.descAr) : (n.descAr || n.descEn);
+        const badge = getStatusBadgeInfo(n.status || 'pending');
+        return `
+          <div class="p-3.5 rounded-2xl awsa-soft border border-[#D4AF37]/30 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <p class="font-black text-[#D4AF37]">${title}</p>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${badge.cls}">${badge.label}</span>
+            </div>
+            <p class="font-semibold" style="color: var(--text-main);">${desc}</p>
+            ${n.time ? `<p class="text-[10px] font-bold" style="color: var(--text-muted);">${n.time}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const staticOffersHTML = `
+        <div class="p-3.5 rounded-2xl awsa-soft space-y-1">
+          <p class="font-black text-[#D4AF37]">${dict.notif1Title}</p>
+          <p class="font-semibold" style="color: var(--text-muted);">${dict.notif1Desc}</p>
+        </div>
+        <div class="p-3.5 rounded-2xl awsa-soft space-y-1">
+          <p class="font-black text-[#D4AF37]">${dict.notif2Title}</p>
+          <p class="font-semibold" style="color: var(--text-muted);">${dict.notif2Desc}</p>
+        </div>
+      `;
+
+      list.innerHTML = `${orderNotifsHTML}${staticOffersHTML}`;
+    }
+
+    function removeDeletedOrderRow(oldRow) {
+      if (!oldRow) return;
+      const oldDbId = oldRow.id != null ? String(oldRow.id) : '';
+      const oldOrderNum = oldRow.order_number != null ? String(oldRow.order_number).replace(/^#/, '') : '';
+
+      const beforeCount = state.orders.length;
+      state.orders = state.orders.filter((o) => {
+        const matchDb = oldDbId && o.dbId != null && String(o.dbId) === oldDbId;
+        const matchNum = oldOrderNum && String(o.id).replace(/^#/, '') === oldOrderNum;
+        return !(matchDb || matchNum);
+      });
+
+      if (state.orders.length !== beforeCount) {
+        persistUserStoreData();
+        renderOrdersHistory();
+      }
+    }
+
+    function applyIncomingOrderRowUpdate(row, options = {}) {
+      if (!row) return;
+      const { notifyOnChange = true } = options;
+      const orderNum = String(row.order_number || row.id || '').replace(/^#/, '');
+      if (!orderNum) return;
+
+      const nextStatus = normalizeOrderStatus(row.status);
+      const existingIdx = state.orders.findIndex(
+        (o) => String(o.id).replace(/^#/, '') === orderNum || (row.id && String(o.dbId) === String(row.id))
+      );
+
+      if (existingIdx !== -1) {
+        const prevStatus = normalizeOrderStatus(state.orders[existingIdx].status);
+        state.orders[existingIdx] = {
+          ...state.orders[existingIdx],
+          dbId: row.id || state.orders[existingIdx].dbId,
+          id: orderNum,
+          customerName: row.customer_name || state.orders[existingIdx].customerName,
+          phone: row.customer_phone || state.orders[existingIdx].phone,
+          address: row.customer_address || state.orders[existingIdx].address,
+          paymentMethod: row.payment_method || state.orders[existingIdx].paymentMethod,
+          totalYer: Number(row.total_amount ?? row.subtotal ?? state.orders[existingIdx].totalYer ?? 0),
+          status: nextStatus
+        };
+
+        if (prevStatus !== nextStatus && notifyOnChange) {
+          pushOrderStatusNotification(orderNum, nextStatus, { showPopupToast: true, markUnread: true });
+        }
+      } else if (isAuthenticatedMember() && isSameCustomerPhone(row.customer_phone, state.userSession.phone)) {
+        state.orders.unshift({
+          dbId: row.id,
+          id: orderNum,
+          customerName: row.customer_name || '',
+          phone: row.customer_phone || '',
+          address: row.customer_address || '',
+          paymentMethod: row.payment_method || 'cash',
+          totalYer: Number(row.total_amount ?? row.subtotal ?? 0),
+          itemsCount: Number(row.items_count || 1),
+          status: nextStatus
+        });
+      }
+
+      persistUserStoreData();
+      renderOrdersHistory();
+    }
+
+    async function loadUserOrdersFromSupabase(options = {}) {
+      const { notifyOnStatusChange = true } = options;
+      if (!supabaseClient || !isAuthenticatedMember()) return;
+      const phoneVal = state.userSession.phone?.trim();
+      if (!phoneVal) return;
+
+      try {
+        const { data, error } = await supabaseClient
+          .from('orders')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(50);
+
+        if (!error && Array.isArray(data)) {
+          const matchedRows = data.filter((o) => isSameCustomerPhone(o.customer_phone, phoneVal));
+          let statusChanged = false;
+          const prevMap = new Map(
+            state.orders.map((o) => [String(o.id).replace(/^#/, ''), normalizeOrderStatus(o.status)])
+          );
+
+          state.orders = matchedRows.map((o) => {
+            const cleanNum = String(o.order_number || o.id).replace(/^#/, '');
+            const normalizedStatus = normalizeOrderStatus(o.status);
+            const prevStatus = prevMap.get(cleanNum);
+
+            if (prevStatus && prevStatus !== normalizedStatus && notifyOnStatusChange) {
+              pushOrderStatusNotification(cleanNum, normalizedStatus, { showPopupToast: true, markUnread: true });
+              statusChanged = true;
+            }
+
+            return {
+              dbId: o.id,
+              id: cleanNum,
+              customerName: o.customer_name || '',
+              phone: o.customer_phone || '',
+              address: o.customer_address || '',
+              paymentMethod: o.payment_method || 'cash',
+              totalYer: Number(o.total_amount ?? o.subtotal ?? 0),
+              itemsCount: Number(o.items_count || 1),
+              status: normalizedStatus
+            };
+          });
+
+          persistUserStoreData();
+          renderOrdersHistory();
+          if (statusChanged) updateNotificationBadgeUI();
+        }
+      } catch (_) {}
+    }
+
+    function startRealtimeOrderUpdates() {
+      if (state.ordersRealtimeChannel && supabaseClient) {
+        try { supabaseClient.removeChannel(state.ordersRealtimeChannel); } catch (_) {}
+        state.ordersRealtimeChannel = null;
+      }
+      if (state.ordersPollTimer) {
+        clearInterval(state.ordersPollTimer);
+        state.ordersPollTimer = null;
+      }
+
+      if (!isAuthenticatedMember()) return;
+
+      if (supabaseClient && typeof supabaseClient.channel === 'function') {
+        try {
+          state.ordersRealtimeChannel = supabaseClient
+            .channel('customer-orders-live-updates')
+            .on(
+              'postgres_changes',
+              { event: '*', schema: 'public', table: 'orders' },
+              (payload) => {
+                if (payload.eventType === 'DELETE') {
+                  removeDeletedOrderRow(payload.old);
+                  return;
+                }
+                const row = payload.new || payload.record;
+                if (!row) return;
+                const matchesUser =
+                  isSameCustomerPhone(row.customer_phone, state.userSession?.phone) ||
+                  state.orders.some(
+                    (o) =>
+                      String(o.id).replace(/^#/, '') === String(row.order_number || row.id || '').replace(/^#/, '') ||
+                      (row.id && String(o.dbId) === String(row.id))
+                  );
+                if (matchesUser) {
+                  applyIncomingOrderRowUpdate(row, { notifyOnChange: payload.eventType !== 'INSERT' });
+                }
+              }
+            )
+            .subscribe();
+        } catch (_) {}
+      }
+
+      state.ordersPollTimer = setInterval(() => {
+        if (isAuthenticatedMember() && !document.hidden) {
+          loadUserOrdersFromSupabase({ notifyOnStatusChange: true });
+        }
+      }, 15000);
+    }
+
+    function loadUserStoreData() {
+      const key = getCurrentUserKey();
+      if (!key) {
+        state.cart = [];
+        state.orders = [];
+        state.notifications = [];
+        state.unreadNotificationsCount = 0;
+        updateNotificationBadgeUI();
+        renderNotificationsModal();
+        updateCartUI();
+        return;
+      }
+      try {
+        const raw = localStorage.getItem(USER_DATA_PREFIX + key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.cart = Array.isArray(parsed.cart) ? parsed.cart : [];
+          state.orders = Array.isArray(parsed.orders)
+            ? parsed.orders.map((o) => ({ ...o, status: normalizeOrderStatus(o.status) }))
+            : [];
+          state.notifications = Array.isArray(parsed.notifications) ? parsed.notifications : [];
+          state.unreadNotificationsCount = Number(parsed.unreadNotificationsCount || 0);
+          if (parsed.customerProfile) {
+            if (parsed.customerProfile.name) document.getElementById('cust-name').value = parsed.customerProfile.name;
+            if (parsed.customerProfile.phone) document.getElementById('cust-phone').value = parsed.customerProfile.phone;
+            if (parsed.customerProfile.city) document.getElementById('cust-city').value = parsed.customerProfile.city;
+            if (parsed.customerProfile.street) document.getElementById('cust-street').value = parsed.customerProfile.street;
+            if (parsed.customerProfile.address) document.getElementById('cust-address').value = parsed.customerProfile.address;
+          }
+        } else {
+          state.cart = [];
+          state.orders = [];
+          state.notifications = [];
+          state.unreadNotificationsCount = 0;
+        }
+      } catch (_) {
+        state.cart = [];
+        state.orders = [];
+        state.notifications = [];
+        state.unreadNotificationsCount = 0;
+      }
+      updateNotificationBadgeUI();
+      renderNotificationsModal();
+      updateCartUI();
+      renderOrdersHistory();
+      loadUserOrdersFromSupabase({ notifyOnStatusChange: true });
+      startRealtimeOrderUpdates();
+    }
+
+    function requireMemberLogin(targetAction, toastMsg) {
+      if (isAuthenticatedMember()) return true;
+      state.pendingAction = targetAction;
+      closeAllSubViews();
+      document.getElementById('auth-screen').classList.remove('hidden');
+      if (toastMsg) showToast(toastMsg);
+      return false;
+    }
+
+    function t() {
+      return I18N[state.lang] || I18N.ar;
+    }
+
+    function formatPrice(amountYer) {
+      const cfg = CURRENCIES[state.currency] || CURRENCIES.YER;
+      const converted = amountYer / cfg.rate;
+      const symbol = state.lang === 'en' ? cfg.symbolEn : cfg.symbolAr;
+      const formatted = cfg.decimals === 0
+        ? Math.round(converted).toLocaleString('en-US')
+        : converted.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return state.currency === 'USD' ? `$${formatted}` : `${formatted} ${symbol}`;
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = 'awsa-card rounded-2xl px-4 py-3 text-xs sm:text-sm font-black text-center text-[#D4AF37] shadow-2xl animate-toast';
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3500);
+    }
+
+    function setPaymentMethod(method) {
+      state.paymentMethod = method;
+      const cashBtn = document.getElementById('pay-cash-btn');
+      const transferBtn = document.getElementById('pay-transfer-btn');
+      if (method === 'cash') {
+        cashBtn.className = 'py-2.5 px-3 rounded-xl awsa-gold-btn text-xs font-black flex items-center justify-center gap-1.5';
+        transferBtn.className = 'py-2.5 px-3 rounded-xl awsa-soft text-xs font-black flex items-center justify-center gap-1.5';
+      } else {
+        transferBtn.className = 'py-2.5 px-3 rounded-xl awsa-gold-btn text-xs font-black flex items-center justify-center gap-1.5';
+        cashBtn.className = 'py-2.5 px-3 rounded-xl awsa-soft text-xs font-black flex items-center justify-center gap-1.5';
+      }
+    }
+
+    function renderCountryCodes() {
+      const select = document.getElementById('auth-country-code');
+      if (!select) return;
+      const currentVal = select.value || '+967';
+      const isEn = state.lang === 'en';
+      select.innerHTML = COUNTRY_CODES.map((c) => `
+        <option value="${c.code}">${c.flag} ${c.code} (${isEn ? c.nameEn : c.nameAr})</option>
+      `).join('');
+      select.value = currentVal;
+    }
+
+    function setAuthTab(method) {
+      state.authMethod = method;
+      const phoneTab = document.getElementById('auth-tab-phone');
+      const emailTab = document.getElementById('auth-tab-email');
+      const phoneGroup = document.getElementById('auth-phone-group');
+      const emailGroup = document.getElementById('auth-email-group');
+
+      if (method === 'phone') {
+        phoneTab.className = 'py-2.5 rounded-xl awsa-gold-btn text-xs sm:text-sm transition';
+        phoneTab.style.color = '#0B0B0D';
+        emailTab.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-black transition';
+        emailTab.style.color = 'var(--text-muted)';
+        phoneGroup.classList.remove('hidden');
+        emailGroup.classList.add('hidden');
+      } else {
+        emailTab.className = 'py-2.5 rounded-xl awsa-gold-btn text-xs sm:text-sm transition';
+        emailTab.style.color = '#0B0B0D';
+        phoneTab.className = 'py-2.5 rounded-xl text-xs sm:text-sm font-black transition';
+        phoneTab.style.color = 'var(--text-muted)';
+        emailGroup.classList.remove('hidden');
+        phoneGroup.classList.add('hidden');
+      }
+    }
+
+    function saveUserSession(sessionObj) {
+      state.userSession = sessionObj;
+      state.isLoggedIn = Boolean(sessionObj);
+      try {
+        if (sessionObj) {
+          localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(sessionObj));
+        } else {
+          localStorage.removeItem(AUTH_STORAGE_KEY);
+        }
+      } catch (_) {}
+
+      const authScreen = document.getElementById('auth-screen');
+      if (sessionObj) {
+        authScreen.classList.add('hidden');
+        if (sessionObj.method !== 'guest') {
+          if (sessionObj.name) {
+            const nameField = document.getElementById('cust-name');
+            if (nameField && !nameField.value) nameField.value = sessionObj.name;
+          }
+          if (sessionObj.phone) {
+            const phoneField = document.getElementById('cust-phone');
+            if (phoneField && !phoneField.value) phoneField.value = sessionObj.phone;
+          }
+          loadUserStoreData();
+        } else {
+          state.cart = [];
+          state.orders = [];
+          state.notifications = [];
+          state.unreadNotificationsCount = 0;
+          updateNotificationBadgeUI();
+          renderNotificationsModal();
+          updateCartUI();
+        }
+      } else {
+        state.cart = [];
+        state.orders = [];
+        state.notifications = [];
+        state.unreadNotificationsCount = 0;
+        updateNotificationBadgeUI();
+        renderNotificationsModal();
+        updateCartUI();
+        authScreen.classList.remove('hidden');
+      }
+      updateAuthUI();
+    }
+
+    function restoreSavedSession() {
+      try {
+        const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.loggedIn) {
+            saveUserSession(parsed);
+            return;
+          }
+        }
+      } catch (_) {}
+      document.getElementById('auth-screen').classList.remove('hidden');
+    }
+
+    function updateAuthUI() {
+      const dict = t();
+      const badge = document.getElementById('account-badge');
+      const logoutBtn = document.getElementById('logout-btn');
+      const logoutText = document.getElementById('logout-btn-text');
+      const userName = document.getElementById('profile-user-name');
+      const userStatus = document.getElementById('profile-user-status');
+      const sess = state.userSession;
+
+      if (sess && sess.loggedIn && sess.method !== 'guest') {
+        badge.textContent = dict.activeMemberBadge;
+        badge.className = 'px-3 py-1 rounded-full text-[11px] font-black bg-emerald-500/15 text-emerald-500 shrink-0';
+        logoutBtn.className = 'w-full py-3.5 px-4 rounded-2xl bg-red-500/15 border border-red-500/40 text-red-400 hover:bg-red-500/25 font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition';
+        logoutText.textContent = dict.logoutBtn;
+        userName.textContent = sess.name || (state.lang === 'ar' ? 'عميل AWSA LUXE المميز' : 'AWSA LUXE VIP Member');
+        if (userStatus) userStatus.textContent = sess.phone || sess.email || dict.profileSub;
+      } else if (sess && sess.method === 'guest') {
+        badge.textContent = dict.guestActiveBadge;
+        badge.className = 'px-3 py-1 rounded-full text-[11px] font-black bg-amber-500/15 text-amber-500 shrink-0';
+        logoutBtn.className = 'w-full py-3.5 px-4 rounded-2xl awsa-gold-btn text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg transition';
+        logoutText.textContent = dict.loginAgainBtn;
+        userName.textContent = state.lang === 'ar' ? 'زائر المتجر' : 'Store Guest';
+        if (userStatus) userStatus.textContent = dict.profileSub;
+      } else {
+        badge.textContent = dict.guestMemberBadge;
+        badge.className = 'px-3 py-1 rounded-full text-[11px] font-black bg-red-500/15 text-red-400 shrink-0';
+        logoutBtn.className = 'w-full py-3.5 px-4 rounded-2xl awsa-gold-btn text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg transition';
+        logoutText.textContent = dict.loginAgainBtn;
+        userName.textContent = state.lang === 'ar' ? 'زائر المتجر' : 'Store Guest';
+        if (userStatus) userStatus.textContent = dict.profileSub;
+      }
+    }
+
+    function applyTheme(theme, notify = false) {
+      state.theme = theme;
+      const darkBtn = document.getElementById('theme-dark-btn');
+      const lightBtn = document.getElementById('theme-light-btn');
+      if (theme === 'light') {
+        document.body.classList.add('light-theme');
+        lightBtn.className = 'py-3.5 px-4 rounded-2xl awsa-gold-btn text-xs sm:text-sm flex items-center justify-center gap-2';
+        darkBtn.className = 'py-3.5 px-4 rounded-2xl awsa-soft text-xs sm:text-sm font-black flex items-center justify-center gap-2';
+        if (notify) showToast(t().toastThemeLight);
+      } else {
+        document.body.classList.remove('light-theme');
+        darkBtn.className = 'py-3.5 px-4 rounded-2xl awsa-gold-btn text-xs sm:text-sm flex items-center justify-center gap-2';
+        lightBtn.className = 'py-3.5 px-4 rounded-2xl awsa-soft text-xs sm:text-sm font-black flex items-center justify-center gap-2';
+        if (notify) showToast(t().toastThemeDark);
+      }
+    }
+
+    function applyLanguage(lang, notify = false) {
+      state.lang = lang;
+      const isEn = lang === 'en';
+      document.documentElement.lang = lang;
+      document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+
+      const arBtn = document.getElementById('lang-ar-btn');
+      const enBtn = document.getElementById('lang-en-btn');
+      if (isEn) {
+        enBtn.className = 'py-3.5 px-4 rounded-2xl awsa-gold-btn text-xs sm:text-sm flex items-center justify-center gap-2';
+        arBtn.className = 'py-3.5 px-4 rounded-2xl awsa-soft text-xs sm:text-sm font-black flex items-center justify-center gap-2';
+      } else {
+        arBtn.className = 'py-3.5 px-4 rounded-2xl awsa-gold-btn text-xs sm:text-sm flex items-center justify-center gap-2';
+        enBtn.className = 'py-3.5 px-4 rounded-2xl awsa-soft text-xs sm:text-sm font-black flex items-center justify-center gap-2';
+      }
+
+      const dict = t();
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (typeof dict[key] === 'string') {
+          el.textContent = dict[key];
+        }
+      });
+
+      document.getElementById('product-search-input').placeholder = dict.searchPlaceholder;
+      const authNameInput = document.getElementById('auth-fullname-input');
+      if (authNameInput) authNameInput.placeholder = dict.authNamePh;
+      document.getElementById('cust-name').placeholder = dict.custNamePh;
+      document.getElementById('cust-phone').placeholder = dict.custPhonePh;
+      document.getElementById('cust-city').placeholder = dict.custCityPh;
+      document.getElementById('cust-street').placeholder = dict.custStreetPh;
+      document.getElementById('cust-address').placeholder = dict.custAddressPh;
+
+      renderCountryCodes();
+      updateAuthUI();
+      renderBanner();
+      renderPromoVideos();
+      renderCategoriesBar();
+      renderProductsGrid();
+      renderCategoriesPage();
+      updateCartUI();
+      renderOrdersHistory();
+      renderNotificationsModal();
+      if (state.activeProduct) renderProductDetailView();
+      if (notify) {
+        showToast(isEn ? 'Language switched to English' : 'تم تحويل لغة التطبيق إلى العربية');
+      }
+    }
+
+    function buildProductVisualHTML(item, sizeClass = 'w-14 h-20', isFullStage = false) {
+      if (item && item.imageUrl) {
+        return `
+          <img
+            src="${item.imageUrl}"
+            alt="${item.labelAr || 'AWSA Product'}"
+            loading="lazy"
+            class="${isFullStage ? 'max-h-full max-w-full object-contain rounded-xl' : 'w-full h-full object-cover'}"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div style="display:none;" class="w-full h-full flex-col items-center justify-center">
+            <span class="text-xs font-black text-[#D4AF37]">AWSA LUXE</span>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="flex flex-col items-center justify-center">
+          <div class="w-5 h-3 rounded-t-md bg-[#0B0B0D] border border-[#D4AF37]/60"></div>
+          <div class="${sizeClass} rounded-2xl bg-gradient-to-b from-[#D4AF37] via-[#B78F22] to-[#3B2E0D] border border-[#F3D97E]/60 flex flex-col items-center justify-between py-2 shadow-xl">
+            <span class="text-[8px] font-black tracking-widest text-[#0B0B0D]">AWSA</span>
+            <span class="text-[7px] font-bold text-[#F7F5F0]/90">LUXE</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBanner() {
+      const slide = BANNER_SLIDES[state.bannerIndex] || BANNER_SLIDES[0];
+      const isEn = state.lang === 'en';
+      const mainText = cleanPromoText(isEn ? slide.titleEn : slide.titleAr, '');
+      const subText = cleanPromoText(isEn ? slide.descEn : slide.descAr, '');
+
+      document.getElementById('banner-tag').textContent = isEn ? slide.tagEn : slide.tagAr;
+
+      const titleEl = document.getElementById('banner-title');
+      if (mainText) {
+        titleEl.textContent = mainText;
+        titleEl.classList.remove('hidden');
+      } else {
+        titleEl.textContent = '';
+        titleEl.classList.add('hidden');
+      }
+
+      const descEl = document.getElementById('banner-desc');
+      if (subText && subText !== mainText) {
+        descEl.textContent = subText;
+        descEl.classList.remove('hidden');
+      } else {
+        descEl.textContent = '';
+        descEl.classList.add('hidden');
+      }
+
+      document.getElementById('banner-cta-btn').textContent = isEn ? slide.ctaEn : slide.ctaAr;
+
+      const visualBox = document.getElementById('banner-visual-box');
+      if (slide.imageUrl) {
+        visualBox.className = 'w-28 h-24 sm:w-44 sm:h-28 rounded-2xl border border-[#D4AF37]/40 overflow-hidden shadow-lg shrink-0 bg-[#141417]';
+        visualBox.innerHTML = `<img src="${slide.imageUrl}" alt="Promo Banner" class="w-full h-full object-cover" />`;
+      } else {
+        visualBox.className = 'w-20 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-[#1C1C21] to-[#0B0B0D] border border-[#D4AF37]/35 flex flex-col items-center justify-center p-2 shadow-lg shrink-0 overflow-hidden';
+        visualBox.innerHTML = `
+          <div class="w-9 h-14 sm:w-11 sm:h-16 rounded-xl bg-gradient-to-b from-[#D4AF37] via-[#B78F22] to-[#3B2E0D] border border-[#F3D97E]/50 flex flex-col items-center justify-between py-1">
+            <span class="w-4 h-1.5 rounded-full bg-[#0B0B0D]"></span>
+            <span class="text-[7px] font-black tracking-widest text-[#0B0B0D]">AWSA</span>
+            <span class="text-[6px] font-bold text-[#F7F5F0]/90">LUXE</span>
+          </div>
+          <span id="banner-visual-caption" class="mt-1.5 text-[8px] sm:text-[9px] font-black text-[#D4AF37] truncate max-w-full">${slide.caption || 'AWSA LUXE'}</span>
+        `;
+      }
+
+      const dotsContainer = document.getElementById('banner-dots-container');
+      dotsContainer.innerHTML = BANNER_SLIDES.map((_, idx) => `
+        <button type="button" data-slide="${idx}" class="banner-dot ${idx === state.bannerIndex ? 'w-5 bg-[#D4AF37]' : 'w-2 bg-gray-500/40'} h-1.5 rounded-full transition-all" aria-label="${idx + 1}"></button>
+      `).join('');
+
+      dotsContainer.querySelectorAll('.banner-dot').forEach((dot) => {
+        dot.addEventListener('click', () => {
+          state.bannerIndex = Number(dot.getAttribute('data-slide'));
+          renderBanner();
+        });
+      });
+    }
+
+    function renderPromoVideos() {
+      const section = document.getElementById('promo-videos-section');
+      const grid = document.getElementById('promo-videos-grid');
+      if (!section || !grid) return;
+
+      if (!Array.isArray(PROMO_VIDEOS) || PROMO_VIDEOS.length === 0) {
+        section.classList.add('hidden');
+        grid.innerHTML = '';
+        return;
+      }
+
+      const isEn = state.lang === 'en';
+      section.classList.remove('hidden');
+      grid.innerHTML = PROMO_VIDEOS.map((vid) => {
+        const promoLabel = isEn ? (vid.textEn || vid.textAr) : (vid.textAr || vid.textEn);
+        return `
+          <div class="awsa-card rounded-3xl overflow-hidden flex flex-col locked-promo-video" aria-hidden="true">
+            <div class="relative bg-black aspect-video w-full overflow-hidden">
+              <video
+                src="${vid.url}"
+                autoplay
+                loop
+                muted
+                playsinline
+                disablepictureinpicture
+                disableremoteplayback
+                class="w-full h-full object-cover locked-promo-video"
+                tabindex="-1"
+              ></video>
+              <div class="absolute inset-0 bg-transparent locked-promo-video"></div>
+            </div>
+            ${promoLabel ? `
+              <div class="px-4 py-3 border-t border-[rgba(212,175,55,0.18)]">
+                <p class="text-xs sm:text-sm font-black leading-relaxed">${promoLabel}</p>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('video').forEach((v) => {
+        v.muted = true;
+        v.controls = false;
+        const tryPlay = () => {
+          v.muted = true;
+          v.play().catch(() => {});
+        };
+        tryPlay();
+        v.addEventListener('loadedmetadata', tryPlay, { once: true });
+      });
+    }
+
+    function renderCategoriesBar() {
+      const bar = document.getElementById('categories-bar');
+      const isEn = state.lang === 'en';
+      bar.innerHTML = state.categories.map((cat) => {
+        const active = state.activeCategory === cat.id;
+        const catIconHTML = cat.imageUrl
+          ? `<img src="${cat.imageUrl}" alt="${isEn ? cat.labelEn : cat.labelAr}" class="w-5 h-5 rounded-full object-cover shrink-0 border border-[#D4AF37]/40" onerror="this.style.display='none';" />`
+          : `<span>${cat.icon}</span>`;
+        return `
+          <button type="button" data-cat-id="${cat.id}" class="px-4 py-2 rounded-2xl text-xs sm:text-sm shrink-0 flex items-center gap-2 transition ${active ? 'awsa-cat-active' : 'awsa-cat-idle'}">
+            ${catIconHTML}
+            <span>${isEn ? cat.labelEn : cat.labelAr}</span>
+          </button>
+        `;
+      }).join('');
+
+      bar.querySelectorAll('[data-cat-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeCategory = btn.getAttribute('data-cat-id');
+          renderCategoriesBar();
+          renderProductsGrid();
+        });
+      });
+    }
+
+    function createProductCardHTML(prod) {
+      const isEn = state.lang === 'en';
+      const dict = t();
+      const title = isEn ? prod.titleEn : prod.titleAr;
+      const firstVisual = prod.gallery[0];
+      const shadesDots = prod.shades.map((s) => `
+        <span class="w-3.5 h-3.5 rounded-full border border-white/30 inline-block" style="background-color: ${s.hex};" title="${isEn ? s.nameEn : s.nameAr}"></span>
+      `).join('');
+
+      return `
+        <article class="awsa-product-card rounded-3xl p-3.5 flex flex-col justify-between gap-3 cursor-pointer" data-open-product="${prod.id}">
+          <div class="space-y-3">
+            <div class="relative rounded-2xl bg-gradient-to-b from-[#1E1E24] to-[#101014] border border-white/5 h-36 sm:h-44 flex items-center justify-center overflow-hidden">
+              <span class="absolute top-2.5 start-2.5 z-10 px-2 py-0.5 rounded-full text-[10px] font-black bg-black/65 text-[#D4AF37]">
+                ★ ${prod.rating}
+              </span>
+              ${buildProductVisualHTML(firstVisual, 'w-14 h-20 sm:w-16 sm:h-24', false)}
+            </div>
+
+            <div class="space-y-1.5">
+              <h4 class="text-xs sm:text-sm font-black leading-snug line-clamp-2">${title}</h4>
+              <div class="flex items-center gap-1.5 pt-0.5">${shadesDots}</div>
+            </div>
+          </div>
+
+          <div class="space-y-2.5 pt-1 border-t border-gray-500/10">
+            <p class="text-sm sm:text-base font-black text-[#D4AF37]">${formatPrice(prod.priceYer)}</p>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-quick-add="${prod.id}" class="flex-1 awsa-gold-btn py-2 px-2.5 rounded-xl text-[11px] sm:text-xs">
+                + ${dict.quickAddBtn}
+              </button>
+              <button type="button" data-open-product="${prod.id}" class="py-2 px-2.5 rounded-xl awsa-soft text-[11px] font-black hover:border-[#D4AF37]">
+                ${dict.viewDetailsBtn}
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function bindProductCardEvents(container) {
+      container.querySelectorAll('[data-open-product]').forEach((el) => {
+        el.addEventListener('click', (e) => {
+          if (e.target.closest('[data-quick-add]')) return;
+          const id = el.getAttribute('data-open-product');
+          openProductDetailPage(id);
+        });
+      });
+
+      container.querySelectorAll('[data-quick-add]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute('data-quick-add');
+          const prod = state.products.find((p) => p.id === id);
+          if (prod) {
+            addItemToCart(prod, prod.shades[0], 1);
+          }
+        });
+      });
+    }
+
+    function renderProductsGrid() {
+      const grid = document.getElementById('products-grid');
+      const emptyState = document.getElementById('empty-search-state');
+      const counterLabel = document.getElementById('products-counter-label');
+      const q = state.searchQuery.trim().toLowerCase();
+
+      const filtered = state.products.filter((p) => {
+        const matchCat = state.activeCategory === 'all' || p.category === state.activeCategory;
+        if (!matchCat) return false;
+        if (!q) return true;
+        return (
+          p.titleAr.toLowerCase().includes(q) ||
+          p.titleEn.toLowerCase().includes(q) ||
+          p.descAr.toLowerCase().includes(q) ||
+          p.descEn.toLowerCase().includes(q)
+        );
+      });
+
+      counterLabel.textContent = t().productsAvailable(filtered.length);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map((p) => createProductCardHTML(p)).join('');
+      bindProductCardEvents(grid);
+    }
+
+    function renderCategoriesPage() {
+      const cardsGrid = document.getElementById('categories-cards-grid');
+      const isEn = state.lang === 'en';
+      const visibleCats = state.categories.filter((c) => c.id !== 'all');
+
+      cardsGrid.innerHTML = visibleCats.map((cat) => {
+        const count = state.products.filter((p) => p.category === cat.id).length;
+        const isSelected = state.selectedCatInPage === cat.id;
+        const thumbVisual = cat.imageUrl
+          ? `<img src="${cat.imageUrl}" alt="${isEn ? cat.labelEn : cat.labelAr}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" /><span style="display:none;" class="text-3xl sm:text-4xl items-center justify-center">${cat.icon}</span>`
+          : `<span class="text-3xl sm:text-4xl">${cat.icon}</span>`;
+
+        return `
+          <button type="button" data-page-cat="${cat.id}" class="awsa-card rounded-3xl p-4 sm:p-5 aspect-square flex flex-col items-center justify-center text-center gap-2.5 transition hover:scale-[1.02] ${isSelected ? 'ring-2 ring-[#D4AF37]' : ''}">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#D4AF37]/15 border border-[#D4AF37]/35 flex items-center justify-center overflow-hidden">
+              ${thumbVisual}
+            </div>
+            <div class="space-y-1">
+              <h3 class="text-sm sm:text-base font-black">${isEn ? cat.labelEn : cat.labelAr}</h3>
+              <p class="text-[11px] font-bold line-clamp-1" style="color: var(--text-muted);">${isEn ? cat.subtitleEn : cat.subtitleAr}</p>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#D4AF37]/15 text-[#D4AF37]">
+                ${t().productsAvailable(count)}
+              </span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      cardsGrid.querySelectorAll('[data-page-cat]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedCatInPage = btn.getAttribute('data-page-cat');
+          renderCategoriesPage();
+        });
+      });
+
+      const wrapper = document.getElementById('category-selected-products-wrapper');
+      const catGrid = document.getElementById('category-products-grid');
+      if (state.selectedCatInPage) {
+        const catObj = state.categories.find((c) => c.id === state.selectedCatInPage);
+        const items = state.products.filter((p) => p.category === state.selectedCatInPage);
+        document.getElementById('selected-cat-heading').textContent = catObj
+          ? (isEn ? catObj.labelEn : catObj.labelAr)
+          : '';
+        catGrid.innerHTML = items.map((p) => createProductCardHTML(p)).join('');
+        bindProductCardEvents(catGrid);
+        wrapper.classList.remove('hidden');
+      } else {
+        wrapper.classList.add('hidden');
+      }
+    }
+
+    function openProductDetailPage(productId, preferredShadeName = '') {
+      const prod = state.products.find((p) => String(p.id) === String(productId));
+      if (!prod) return;
+      state.activeProduct = prod;
+
+      let shadeIdx = 0;
+      if (preferredShadeName && Array.isArray(prod.shades)) {
+        const foundIdx = prod.shades.findIndex(
+          (sh) => sh.nameAr === preferredShadeName || sh.nameEn === preferredShadeName || sh.code === preferredShadeName
+        );
+        if (foundIdx !== -1) shadeIdx = foundIdx;
+      }
+
+      state.selectedShadeIndex = shadeIdx;
+      state.detailQty = 1;
+      state.activeImageIndex = 0;
+
+      renderProductDetailView();
+      document.getElementById('product-detail-page').classList.remove('hidden');
+      try {
+        history.pushState({ view: 'product', id: productId }, '');
+      } catch (_) {}
+    }
+
+    function renderProductDetailView() {
+      const prod = state.activeProduct;
+      if (!prod) return;
+      const isEn = state.lang === 'en';
+      const dict = t();
+      const catObj = state.categories.find((c) => c.id === prod.category);
+
+      document.getElementById('detail-category-badge').textContent = catObj
+        ? (isEn ? catObj.labelEn : catObj.labelAr)
+        : (isEn ? prod.categoryNameEn : prod.categoryNameAr);
+      document.getElementById('detail-product-title').textContent = isEn ? prod.titleEn : prod.titleAr;
+      document.getElementById('detail-rating-text').textContent = `★ ${prod.rating} (${prod.reviews})`;
+      document.getElementById('detail-product-price').textContent = formatPrice(prod.priceYer);
+      document.getElementById('detail-product-desc').textContent = isEn ? prod.descEn : prod.descAr;
+      document.getElementById('detail-qty-value').textContent = String(state.detailQty);
+
+      const stockEl = document.getElementById('detail-stock-status');
+      if (prod.stock > 0) {
+        stockEl.textContent = dict.inStockLabel;
+        stockEl.className = 'px-3.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-500 text-xs font-black';
+      } else {
+        stockEl.textContent = dict.outOfStockLabel;
+        stockEl.className = 'px-3.5 py-1.5 rounded-xl bg-red-500/15 text-red-400 text-xs font-black';
+      }
+
+      renderGalleryStage();
+
+      const shadesList = document.getElementById('detail-shades-list');
+      const selectedShade = prod.shades[state.selectedShadeIndex] || prod.shades[0];
+      document.getElementById('detail-selected-shade-name').textContent = isEn ? selectedShade.nameEn : selectedShade.nameAr;
+
+      shadesList.innerHTML = prod.shades.map((sh, idx) => {
+        const active = idx === state.selectedShadeIndex;
+        return `
+          <button type="button" data-shade-idx="${idx}" class="px-3.5 py-2 rounded-2xl text-xs font-black flex items-center gap-2 transition ${active ? 'awsa-gold-btn' : 'awsa-soft'}">
+            <span class="w-4 h-4 rounded-full border border-black/30" style="background-color: ${sh.hex};"></span>
+            <span>${isEn ? sh.nameEn : sh.nameAr}</span>
+          </button>
+        `;
+      }).join('');
+
+      shadesList.querySelectorAll('[data-shade-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedShadeIndex = Number(btn.getAttribute('data-shade-idx'));
+          renderProductDetailView();
+        });
+      });
+    }
+
+    function renderGalleryStage() {
+      const prod = state.activeProduct;
+      if (!prod) return;
+      const isEn = state.lang === 'en';
+      const total = prod.gallery.length;
+      const idx = ((state.activeImageIndex % total) + total) % total;
+      state.activeImageIndex = idx;
+      const item = prod.gallery[idx];
+
+      document.getElementById('detail-image-counter').textContent = `${idx + 1} / ${total}`;
+      document.getElementById('gallery-main-stage').innerHTML = `
+        <div class="w-full h-full flex flex-col items-center justify-center gap-2 pb-4">
+          ${buildProductVisualHTML(item, 'w-24 h-36 sm:w-28 sm:h-40', true)}
+        </div>
+      `;
+
+      const thumbsBar = document.getElementById('gallery-thumbnails-bar');
+      thumbsBar.innerHTML = prod.gallery.map((g, i) => `
+        <button type="button" data-thumb-idx="${i}" class="px-3 py-2 rounded-xl text-[11px] font-black shrink-0 transition ${i === idx ? 'awsa-gold-btn' : 'awsa-soft'}">
+          ${i + 1}. ${isEn ? g.labelEn : g.labelAr}
+        </button>
+      `).join('');
+
+      thumbsBar.querySelectorAll('[data-thumb-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeImageIndex = Number(btn.getAttribute('data-thumb-idx'));
+          renderGalleryStage();
+        });
+      });
+    }
+
+    function addItemToCart(product, shade, qty = 1) {
+      if (!isAuthenticatedMember()) {
+        state.pendingAction = { type: 'add_and_cart', product, shade, qty };
+        closeAllSubViews();
+        document.getElementById('auth-screen').classList.remove('hidden');
+        showToast(t().toastLoginRequiredCart);
+        return;
+      }
+      const key = `${product.id}_${shade.code}`;
+      const existing = state.cart.find((c) => c.key === key);
+      const thumbUrl = product.gallery?.[0]?.imageUrl || '';
+      if (existing) {
+        existing.qty += qty;
+        if (!existing.imageUrl && thumbUrl) existing.imageUrl = thumbUrl;
+      } else {
+        state.cart.push({
+          key,
+          productId: product.id,
+          titleAr: product.titleAr,
+          titleEn: product.titleEn,
+          shadeAr: shade.nameAr,
+          shadeEn: shade.nameEn,
+          imageUrl: thumbUrl,
+          priceYer: product.priceYer,
+          qty
+        });
+      }
+      persistUserStoreData();
+      updateCartUI();
+      showToast(t().toastAddedToCart);
+    }
+
+    function updateCartUI() {
+      const totalItems = state.cart.reduce((sum, item) => sum + item.qty, 0);
+      const totalYer = state.cart.reduce((sum, item) => sum + item.priceYer * item.qty, 0);
+
+      document.getElementById('mobile-cart-badge').textContent = String(totalItems);
+      document.getElementById('detail-cart-badge').textContent = String(totalItems);
+      document.getElementById('cart-total-display').textContent = formatPrice(totalYer);
+
+      const listEl = document.getElementById('cart-items-list');
+      const isEn = state.lang === 'en';
+      if (state.cart.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-8 rounded-2xl awsa-soft text-center text-xs font-bold" style="color: var(--text-muted);">
+            ${t().emptyCartMsg}
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = state.cart.map((item, idx) => {
+        const prodMatch = state.products.find((p) => String(p.id) === String(item.productId));
+        const imgSrc = resolveSupabaseImageUrl(item.imageUrl || prodMatch?.gallery?.[0]?.imageUrl || '');
+        const thumbHTML = imgSrc
+          ? `<img src="${imgSrc}" alt="${isEn ? item.titleEn : item.titleAr}" class="w-14 h-14 rounded-xl object-cover shrink-0 border border-[#D4AF37]/30" />`
+          : `<div class="w-14 h-14 rounded-xl bg-[#D4AF37]/15 border border-[#D4AF37]/30 flex items-center justify-center text-xs font-black text-[#D4AF37] shrink-0">AWSA</div>`;
+
+        return `
+          <div class="p-3 rounded-2xl awsa-soft flex items-center justify-between gap-3">
+            <div data-cart-open-idx="${idx}" class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer hover:opacity-90 transition">
+              ${thumbHTML}
+              <div class="min-w-0 flex-1">
+                <h4 class="text-xs font-black truncate hover:text-[#D4AF37] transition">${isEn ? item.titleEn : item.titleAr}</h4>
+                <p class="text-[11px] font-bold text-[#D4AF37] truncate">${isEn ? item.shadeEn : item.shadeAr}</p>
+                <p class="text-xs font-black mt-0.5">${formatPrice(item.priceYer * item.qty)}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-cart-dec="${idx}" class="w-7 h-7 rounded-lg awsa-card font-black text-xs">-</button>
+              <span class="w-6 text-center text-xs font-black">${item.qty}</span>
+              <button type="button" data-cart-inc="${idx}" class="w-7 h-7 rounded-lg awsa-card font-black text-xs">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-cart-open-idx]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const idx = Number(el.getAttribute('data-cart-open-idx'));
+          const cartItem = state.cart[idx];
+          if (!cartItem) return;
+          const prodMatch = state.products.find((p) => String(p.id) === String(cartItem.productId));
+          if (prodMatch) {
+            document.getElementById('cart-drawer').classList.add('hidden');
+            setActiveNavTab('nav-home-btn');
+            openProductDetailPage(prodMatch.id, cartItem.shadeAr || cartItem.shadeEn);
+          }
+        });
+      });
+
+      listEl.querySelectorAll('[data-cart-dec]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-cart-dec'));
+          if (state.cart[idx].qty > 1) {
+            state.cart[idx].qty -= 1;
+          } else {
+            state.cart.splice(idx, 1);
+          }
+          persistUserStoreData();
+          updateCartUI();
+        });
+      });
+
+      listEl.querySelectorAll('[data-cart-inc]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-cart-inc'));
+          state.cart[idx].qty += 1;
+          persistUserStoreData();
+          updateCartUI();
+        });
+      });
+    }
+
+    function buildWhatsAppOrderMessage({ orderNumber, customerName, customerPhone, city, street, addressDetails, paymentLabel, items, totalYer }) {
+      const lines = [
+        `🛍️ *طلب جديد من متجر AWSA LUXE BEAUTY*`,
+        `━━━━━━━━━━━━━━━━━━`,
+        `🔢 *رقم الطلب:* #${orderNumber}`,
+        `👤 *الاسم الكامل:* ${customerName}`,
+        `📱 *رقم الجوال:* ${customerPhone}`
+      ];
+
+      if (city) lines.push(`🏙️ *المدينة:* ${city}`);
+      if (street) lines.push(`🛣️ *الشارع / الحي:* ${street}`);
+      if (addressDetails) lines.push(`📍 *تفاصيل العنوان / ملاحظات:* ${addressDetails}`);
+      lines.push(`💳 *طريقة الدفع:* ${paymentLabel}`);
+      lines.push(`━━━━━━━━━━━━━━━━━━`);
+      lines.push(`📦 *المنتجات المطلوبة:*`);
+
+      items.forEach((it, idx) => {
+        const name = state.lang === 'en' ? it.title_en : it.title_ar;
+        const shade = state.lang === 'en' ? it.shade_en : it.shade_ar;
+        const lineTotal = formatPrice(it.price_yer * it.qty);
+        lines.push(`${idx + 1}. *${name}*`);
+        lines.push(`   • الدرجة: ${shade} | الكمية: *${it.qty}* | السعر: *${lineTotal}*`);
+      });
+
+      lines.push(`━━━━━━━━━━━━━━━━━━`);
+      lines.push(`💰 *الإجمالي النهائي:* *${formatPrice(totalYer)}*`);
+      return encodeURIComponent(lines.join('\n'));
+    }
+
+    function renderOrdersHistory() {
+      const list = document.getElementById('orders-history-list');
+      if (!list) return;
+      const dict = t();
+      if (state.orders.length === 0) {
+        list.innerHTML = `<p class="p-6 text-center font-bold" style="color: var(--text-muted);">${dict.noOrdersYet}</p>`;
+        return;
+      }
+      list.innerHTML = state.orders.map((ord) => {
+        const badge = getStatusBadgeInfo(ord.status);
+        return `
+          <div class="p-3.5 rounded-2xl awsa-soft space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-black text-[#D4AF37]">${dict.orderNumberLabel} #${ord.id}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black ${badge.cls}">${badge.label}</span>
+            </div>
+            <p class="font-bold">${ord.customerName} • ${ord.phone}</p>
+            ${ord.address ? `<p class="text-[11px]" style="color: var(--text-muted);">${ord.address} (${ord.itemsCount})</p>` : `<p class="text-[11px]" style="color: var(--text-muted);">(${ord.itemsCount})</p>`}
+            <p class="font-black text-[#D4AF37]">${formatPrice(ord.totalYer)}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setActiveNavTab(activeId) {
+      const navIds = ['nav-home-btn', 'nav-cats-btn', 'nav-cart-btn', 'nav-orders-btn', 'nav-profile-btn'];
+      navIds.forEach((id) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.style.color = id === activeId ? '#D4AF37' : 'var(--text-muted)';
+      });
+    }
+
+    function closeAllSubViews() {
+      document.getElementById('categories-page').classList.add('hidden');
+      document.getElementById('profile-page').classList.add('hidden');
+      document.getElementById('product-detail-page').classList.add('hidden');
+      document.getElementById('cart-drawer').classList.add('hidden');
+      document.getElementById('orders-modal').classList.add('hidden');
+      document.getElementById('notifications-modal').classList.add('hidden');
+    }
+
+    async function insertOrderItemsForOrder(orderId, orderItemsSnapshot) {
+      const rows = orderItemsSnapshot.map((it) => {
+        const qty = Number(it.qty || 1);
+        const unitPrice = Number(it.price_yer || 0);
+        return {
+          order_id: orderId,
+          product_id: it.product_id,
+          variant_id: null,
+          product_name: it.title_ar,
+          shade_name: it.shade_ar || null,
+          quantity: qty,
+          unit_price: unitPrice,
+          unit_cost: 0,
+          total_price: unitPrice * qty
+        };
+      });
+
+      const { error } = await supabaseClient.from('order_items').insert(rows);
+      if (error) {
+        return { ok: false, error };
+      }
+      return { ok: true };
+    }
+
+    async function saveOrderToSupabaseSafe({ orderNumber, customerName, customerPhone, combinedAddress, paymentMethod, orderItemsSnapshot, totalYer }) {
+      if (!supabaseClient) return { ok: true, id: null, itemsSaved: true };
+
+      const numericTotal = Number(totalYer || 0);
+      const orderPayload = {
+        order_number: orderNumber,
+        source: 'storefront',
+        invoice_type: 'standard',
+        payment_method: paymentMethod,
+        customer_name: customerName,
+        customer_phone: customerPhone,
+        customer_address: combinedAddress || null,
+        subtotal: numericTotal,
+        discount_amount: 0,
+        tax_amount: 0,
+        total_amount: numericTotal,
+        status: 'pending',
+        notes: null
+      };
+
+      const { data: insertedOrder, error: orderErr } = await supabaseClient
+        .from('orders')
+        .insert([orderPayload])
+        .select()
+        .single();
+
+      if (orderErr || !insertedOrder) {
+        console.error('Supabase orders insert failed:', orderErr);
+        return { ok: false, error: orderErr };
+      }
+
+      const itemsRes = await insertOrderItemsForOrder(insertedOrder.id, orderItemsSnapshot);
+      if (!itemsRes.ok) {
+        console.error('Supabase order_items insert failed:', itemsRes.error);
+        return { ok: true, id: insertedOrder.id, itemsSaved: false, itemsError: itemsRes.error };
+      }
+
+      return { ok: true, id: insertedOrder.id, itemsSaved: true };
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('product-search-input').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderProductsGrid();
+      });
+
+      document.getElementById('banner-cta-btn').addEventListener('click', () => {
+        const slide = BANNER_SLIDES[state.bannerIndex] || BANNER_SLIDES[0];
+        state.activeCategory = slide.cat || 'all';
+        renderCategoriesBar();
+        renderProductsGrid();
+      });
+
+      document.getElementById('open-notifications-btn').addEventListener('click', () => {
+        state.unreadNotificationsCount = 0;
+        updateNotificationBadgeUI();
+        renderNotificationsModal();
+        persistUserStoreData();
+        document.getElementById('notifications-modal').classList.remove('hidden');
+      });
+      document.getElementById('close-notifications-modal').addEventListener('click', () => {
+        document.getElementById('notifications-modal').classList.add('hidden');
+      });
+
+      document.getElementById('pay-cash-btn').addEventListener('click', () => setPaymentMethod('cash'));
+      document.getElementById('pay-transfer-btn').addEventListener('click', () => setPaymentMethod('transfer'));
+
+      document.getElementById('nav-home-btn').addEventListener('click', () => {
+        closeAllSubViews();
+        setActiveNavTab('nav-home-btn');
+      });
+
+      document.getElementById('nav-cats-btn').addEventListener('click', () => {
+        closeAllSubViews();
+        renderCategoriesPage();
+        document.getElementById('categories-page').classList.remove('hidden');
+        setActiveNavTab('nav-cats-btn');
+        try { history.pushState({ view: 'categories' }, ''); } catch (_) {}
+      });
+      document.getElementById('close-categories-page').addEventListener('click', () => {
+        closeAllSubViews();
+        setActiveNavTab('nav-home-btn');
+      });
+      document.getElementById('reset-selected-cat-btn').addEventListener('click', () => {
+        state.selectedCatInPage = null;
+        renderCategoriesPage();
+      });
+
+      document.getElementById('nav-cart-btn').addEventListener('click', () => {
+        if (!requireMemberLogin({ type: 'open_cart' }, t().toastLoginRequiredCart)) return;
+        closeAllSubViews();
+        updateCartUI();
+        document.getElementById('cart-drawer').classList.remove('hidden');
+        setActiveNavTab('nav-cart-btn');
+        try { history.pushState({ view: 'cart' }, ''); } catch (_) {}
+      });
+      document.getElementById('close-cart-btn').addEventListener('click', () => {
+        document.getElementById('cart-drawer').classList.add('hidden');
+        setActiveNavTab('nav-home-btn');
+      });
+      document.getElementById('detail-open-cart-btn').addEventListener('click', () => {
+        if (!requireMemberLogin({ type: 'open_cart' }, t().toastLoginRequiredCart)) return;
+        closeAllSubViews();
+        updateCartUI();
+        document.getElementById('cart-drawer').classList.remove('hidden');
+        setActiveNavTab('nav-cart-btn');
+      });
+
+      document.getElementById('checkout-order-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!requireMemberLogin({ type: 'open_cart' }, t().toastLoginRequiredCart)) return;
+        if (state.cart.length === 0) {
+          showToast(t().emptyCartMsg);
+          return;
+        }
+
+        const submitBtn = document.getElementById('submit-order-btn');
+        const btnTextEl = document.getElementById('submit-order-btn-text');
+        submitBtn.disabled = true;
+        btnTextEl.textContent = t().sendingOrderBtn;
+
+        const totalYer = state.cart.reduce((s, i) => s + Number(i.priceYer || 0) * Number(i.qty || 1), 0);
+        const itemsCount = state.cart.reduce((s, i) => s + Number(i.qty || 1), 0);
+        const orderNumber = String(Math.floor(100000 + Math.random() * 900000));
+
+        const customerName = document.getElementById('cust-name').value.trim();
+        const customerPhone = document.getElementById('cust-phone').value.trim();
+        const city = document.getElementById('cust-city').value.trim();
+        const street = document.getElementById('cust-street').value.trim();
+        const addressDetails = document.getElementById('cust-address').value.trim();
+        const combinedAddress = [city, street, addressDetails].filter(Boolean).join(' - ');
+        const paymentLabel = state.paymentMethod === 'transfer' ? t().payTransferLabel : t().payCashLabel;
+
+        const orderItemsSnapshot = state.cart.map((item) => ({
+          product_id: item.productId,
+          title_ar: item.titleAr,
+          title_en: item.titleEn,
+          shade_ar: item.shadeAr,
+          shade_en: item.shadeEn,
+          image_url: item.imageUrl || '',
+          price_yer: Number(item.priceYer || 0),
+          qty: Number(item.qty || 1)
+        }));
+
+        const saveResult = await saveOrderToSupabaseSafe({
+          orderNumber,
+          customerName,
+          customerPhone,
+          combinedAddress,
+          paymentMethod: state.paymentMethod,
+          orderItemsSnapshot,
+          totalYer
+        });
+
+        if (!saveResult.ok) {
+          submitBtn.disabled = false;
+          btnTextEl.textContent = t().confirmWhatsappOrderBtn;
+          showToast(`${t().toastOrderSaveError}: ${saveResult.error?.message || ''}`);
+          return;
+        }
+
+        if (!saveResult.itemsSaved) {
+          showToast(`${t().toastOrderItemsError}: ${saveResult.itemsError?.message || ''}`);
+        }
+
+        if (supabaseClient) {
+          try {
+            for (const item of orderItemsSnapshot) {
+              const localProd = state.products.find((p) => p.id === String(item.product_id));
+              if (localProd) {
+                const newStock = Math.max(0, Number(localProd.stock || 0) - item.qty);
+                localProd.stock = newStock;
+                await supabaseClient
+                  .from('products')
+                  .update({ stock: newStock })
+                  .eq('id', item.product_id);
+              }
+            }
+          } catch (_) {}
+        }
+
+        state.orders.unshift({
+          dbId: saveResult.id || null,
+          id: orderNumber,
+          customerName,
+          phone: customerPhone,
+          address: combinedAddress,
+          paymentMethod: state.paymentMethod,
+          totalYer,
+          itemsCount,
+          status: 'pending'
+        });
+
+        state.cart = [];
+        persistUserStoreData();
+        updateCartUI();
+        renderOrdersHistory();
+
+        const encodedMsg = buildWhatsAppOrderMessage({
+          orderNumber,
+          customerName,
+          customerPhone,
+          city,
+          street,
+          addressDetails,
+          paymentLabel,
+          items: orderItemsSnapshot,
+          totalYer
+        });
+        const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMsg}`;
+
+        submitBtn.disabled = false;
+        btnTextEl.textContent = t().confirmWhatsappOrderBtn;
+        document.getElementById('cart-drawer').classList.add('hidden');
+        setActiveNavTab('nav-home-btn');
+        showToast(t().toastOrderSent);
+
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+      });
+
+      document.getElementById('nav-orders-btn').addEventListener('click', () => {
+        if (!requireMemberLogin({ type: 'open_orders' }, t().toastLoginRequiredOrders)) return;
+        closeAllSubViews();
+        loadUserOrdersFromSupabase({ notifyOnStatusChange: true });
+        renderOrdersHistory();
+        document.getElementById('orders-modal').classList.remove('hidden');
+        setActiveNavTab('nav-orders-btn');
+        try { history.pushState({ view: 'orders' }, ''); } catch (_) {}
+      });
+      document.getElementById('close-orders-modal').addEventListener('click', () => {
+        document.getElementById('orders-modal').classList.add('hidden');
+        setActiveNavTab('nav-home-btn');
+      });
+
+      document.getElementById('nav-profile-btn').addEventListener('click', () => {
+        closeAllSubViews();
+        document.getElementById('profile-page').classList.remove('hidden');
+        setActiveNavTab('nav-profile-btn');
+        try { history.pushState({ view: 'profile' }, ''); } catch (_) {}
+      });
+      document.getElementById('close-profile-page').addEventListener('click', () => {
+        closeAllSubViews();
+        setActiveNavTab('nav-home-btn');
+      });
+
+      document.getElementById('close-product-page').addEventListener('click', () => {
+        document.getElementById('product-detail-page').classList.add('hidden');
+      });
+      document.getElementById('gallery-prev-btn').addEventListener('click', () => {
+        state.activeImageIndex -= 1;
+        renderGalleryStage();
+      });
+      document.getElementById('gallery-next-btn').addEventListener('click', () => {
+        state.activeImageIndex += 1;
+        renderGalleryStage();
+      });
+
+      let touchStartX = 0;
+      const swipeArea = document.getElementById('gallery-swipe-area');
+      swipeArea.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+      swipeArea.addEventListener('touchend', (e) => {
+        const diff = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(diff) > 35) {
+          state.activeImageIndex += diff < 0 ? 1 : -1;
+          renderGalleryStage();
+        }
+      }, { passive: true });
+
+      document.getElementById('detail-qty-minus').addEventListener('click', () => {
+        if (state.detailQty > 1) {
+          state.detailQty -= 1;
+          document.getElementById('detail-qty-value').textContent = String(state.detailQty);
+        }
+      });
+      document.getElementById('detail-qty-plus').addEventListener('click', () => {
+        state.detailQty += 1;
+        document.getElementById('detail-qty-value').textContent = String(state.detailQty);
+      });
+      document.getElementById('detail-add-to-cart-btn').addEventListener('click', () => {
+        if (!state.activeProduct) return;
+        const shade = state.activeProduct.shades[state.selectedShadeIndex] || state.activeProduct.shades[0];
+        addItemToCart(state.activeProduct, shade, state.detailQty);
+      });
+
+      document.getElementById('theme-dark-btn').addEventListener('click', () => applyTheme('dark', true));
+      document.getElementById('theme-light-btn').addEventListener('click', () => applyTheme('light', true));
+      document.getElementById('lang-ar-btn').addEventListener('click', () => applyLanguage('ar', true));
+      document.getElementById('lang-en-btn').addEventListener('click', () => applyLanguage('en', true));
+
+      document.getElementById('profile-currency-select').addEventListener('change', (e) => {
+        state.currency = e.target.value;
+        const cfg = CURRENCIES[state.currency];
+        renderProductsGrid();
+        renderCategoriesPage();
+        updateCartUI();
+        renderOrdersHistory();
+        if (state.activeProduct) renderProductDetailView();
+        showToast(t().toastCurrencyChanged(state.lang === 'en' ? cfg.labelEn : cfg.labelAr));
+      });
+
+      document.getElementById('logout-btn').addEventListener('click', () => {
+        const wasGuest = !isAuthenticatedMember();
+        saveUserSession(null);
+        closeAllSubViews();
+        setActiveNavTab('nav-home-btn');
+        if (!wasGuest) showToast(t().toastLoggedOut);
+      });
+
+      document.getElementById('auth-tab-phone').addEventListener('click', () => setAuthTab('phone'));
+      document.getElementById('auth-tab-email').addEventListener('click', () => setAuthTab('email'));
+
+      function executePendingActionAfterLogin() {
+        const pending = state.pendingAction;
+        state.pendingAction = null;
+        if (!pending) return;
+        if (pending.type === 'open_cart') {
+          closeAllSubViews();
+          updateCartUI();
+          document.getElementById('cart-drawer').classList.remove('hidden');
+          setActiveNavTab('nav-cart-btn');
+        } else if (pending.type === 'open_orders') {
+          closeAllSubViews();
+          renderOrdersHistory();
+          document.getElementById('orders-modal').classList.remove('hidden');
+          setActiveNavTab('nav-orders-btn');
+        } else if (pending.type === 'add_and_cart') {
+          addItemToCart(pending.product, pending.shade, pending.qty);
+          closeAllSubViews();
+          updateCartUI();
+          document.getElementById('cart-drawer').classList.remove('hidden');
+          setActiveNavTab('nav-cart-btn');
+        }
+      }
+
+      document.getElementById('auth-login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameVal = document.getElementById('auth-fullname-input').value.trim();
+        if (state.authMethod === 'phone') {
+          const code = document.getElementById('auth-country-code').value;
+          const rawPhone = document.getElementById('auth-phone-input').value.trim();
+          if (!rawPhone || rawPhone.replace(/\D/g, '').length < 6) {
+            showToast(t().toastAuthPhoneRequired);
+            return;
+          }
+          const fullPhone = `${code} ${rawPhone}`;
+          const displayName = nameVal || (state.lang === 'ar' ? 'عميل AWSA LUXE' : 'AWSA LUXE Client');
+          saveUserSession({
+            loggedIn: true,
+            method: 'phone',
+            name: displayName,
+            phone: fullPhone,
+            email: ''
+          });
+          showToast(t().toastAuthWelcome(displayName));
+          executePendingActionAfterLogin();
+        } else {
+          const emailVal = document.getElementById('auth-email-input').value.trim();
+          if (!emailVal || !emailVal.includes('@')) {
+            showToast(t().toastAuthEmailRequired);
+            return;
+          }
+          const displayName = nameVal || emailVal.split('@')[0];
+          saveUserSession({
+            loggedIn: true,
+            method: 'email',
+            name: displayName,
+            phone: '',
+            email: emailVal
+          });
+          showToast(t().toastAuthWelcome(displayName));
+          executePendingActionAfterLogin();
+        }
+      });
+
+      document.getElementById('auth-guest-btn').addEventListener('click', () => {
+        state.pendingAction = null;
+        const guestName = state.lang === 'ar' ? 'زائر المتجر' : 'Store Guest';
+        saveUserSession({
+          loggedIn: true,
+          method: 'guest',
+          name: guestName,
+          phone: '',
+          email: ''
+        });
+        showToast(t().toastAuthWelcome(guestName));
+      });
+
+      window.addEventListener('popstate', () => {
+        closeAllSubViews();
+        setActiveNavTab('nav-home-btn');
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && isAuthenticatedMember()) {
+          loadUserOrdersFromSupabase({ notifyOnStatusChange: true });
+        }
+      });
+
+      setPaymentMethod('cash');
+      applyTheme('dark', false);
+      applyLanguage('ar', false);
+      setActiveNavTab('nav-home-btn');
+      restoreSavedSession();
+      loadStoreDataFromSupabase();
+    });
+  </script>
+</body>
+</html>
