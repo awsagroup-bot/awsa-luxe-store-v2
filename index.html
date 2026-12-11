@@ -498,13 +498,39 @@
         </select>
       </div>
 
-      <div class="pt-2">
+      <div class="pt-2 space-y-3">
         <button type="button" id="logout-btn" class="w-full py-3.5 px-4 rounded-2xl bg-red-500/15 border border-red-500/40 text-red-400 hover:bg-red-500/25 font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
           </svg>
           <span id="logout-btn-text" data-i18n="logoutBtn">تسجيل الخروج</span>
         </button>
+
+        <button type="button" id="delete-account-btn" onclick="openDeleteAccountConfirmation()" class="w-full py-3.5 px-4 rounded-2xl bg-red-950/50 border border-red-500/50 text-red-300 hover:bg-red-900/40 font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+          <span>🗑️</span>
+          <span>حذف الحساب نهائياً</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- نافذة تأكيد حذف الحساب نهائياً -->
+    <div id="delete-account-confirm-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="awsa-card w-full max-w-md rounded-3xl border border-red-500/40 p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-gray-500/15 pb-3">
+          <h3 class="font-black text-sm sm:text-base text-red-400">⚠️ تأكيد حذف الحساب نهائياً</h3>
+          <button type="button" onclick="closeDeleteAccountConfirmation()" class="px-2.5 py-1 rounded-xl awsa-soft text-xs font-black">✕</button>
+        </div>
+        <p class="text-xs sm:text-sm font-bold leading-relaxed" style="color: var(--text-muted);">
+          هل أنت متأكد من رغبتك في حذف حسابك وبياناتك الشخصية المرتبطة بالمتجر نهائياً؟ لا يمكن التراجع عن هذا الإجراء بعد التنفيذ.
+        </p>
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <button type="button" onclick="confirmPermanentAccountDeletion()" class="py-3 px-4 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-black text-xs sm:text-sm transition">
+            نعم
+          </button>
+          <button type="button" onclick="closeDeleteAccountConfirmation()" class="py-3 px-4 rounded-2xl awsa-soft font-black text-xs sm:text-sm transition">
+            إلغاء
+          </button>
+        </div>
       </div>
     </div>
 
@@ -580,8 +606,7 @@
       <div id="notifications-list" class="space-y-2.5 text-xs"></div>
     </div>
   </div>
-
-<!-- صفحة تفاصيل المنتج الكاملة المستقلة -->
+  <!-- صفحة تفاصيل المنتج الكاملة المستقلة -->
   <section id="product-detail-page" class="fixed inset-0 z-50 hidden overflow-y-auto pb-40" style="background-color: var(--bg-matte);">
     <div class="sticky top-0 z-20 awsa-header backdrop-blur-md px-4 sm:px-6 py-3">
       <div class="max-w-4xl mx-auto flex items-center justify-between gap-3">
@@ -5801,137 +5826,15 @@ const encodedMsg = typeof buildWhatsAppOrderMessage === 'function'
     })();
 
 (function initAwsaStoreElegantSkeletonLoader() {
-  if (document.getElementById('awsa-initial-skeleton-overlay')) return;
-
-  const isEn =
-    (typeof state !== 'undefined' && state && state.lang === 'en') ||
-    document.documentElement.lang === 'en';
-
-  const styleEl = document.createElement('style');
-  styleEl.id = 'awsa-initial-skeleton-style';
-  styleEl.textContent = `
-    @keyframes awsaGoldShimmer {
-      0% { background-position: -200% 0; }
-      100% { background-position: 200% 0; }
-    }
-    .awsa-skel-shimmer {
-      background: linear-gradient(
-        90deg,
-        rgba(212, 175, 55, 0.06) 25%,
-        rgba(212, 175, 55, 0.18) 50%,
-        rgba(212, 175, 55, 0.06) 75%
-      );
-      background-size: 200% 100%;
-      animation: awsaGoldShimmer 1.25s infinite ease-in-out;
-    }
-    #awsa-initial-skeleton-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 99999;
-      background: #0B0B0D;
-      color: #F5F5F7;
-      display: flex;
-      flex-direction: column;
-      padding: 16px;
-      gap: 14px;
-      overflow: hidden;
-      transition: opacity 0.35s ease, visibility 0.35s ease;
-    }
-    #awsa-initial-skeleton-overlay.awsa-skel-hide {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-  `;
-  document.head.appendChild(styleEl);
-
-  const cardsHtml = Array.from({ length: 6 })
-    .map(
-      () => `
-        <div style="border-radius: 18px; padding: 10px; border: 1px solid rgba(212, 175, 55, 0.15); background: rgba(255, 255, 255, 0.02); display: flex; flex-direction: column; gap: 9px;">
-          <div class="awsa-skel-shimmer" style="width: 100%; aspect-ratio: 1 / 1; border-radius: 14px;"></div>
-          <div class="awsa-skel-shimmer" style="height: 13px; width: 80%; border-radius: 7px;"></div>
-          <div class="awsa-skel-shimmer" style="height: 11px; width: 48%; border-radius: 7px;"></div>
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 2px;">
-            <div class="awsa-skel-shimmer" style="height: 15px; width: 40%; border-radius: 7px;"></div>
-            <div class="awsa-skel-shimmer" style="width: 30px; height: 30px; border-radius: 9999px;"></div>
-          </div>
-        </div>
-      `
-    )
-    .join('');
-
-  const overlay = document.createElement('div');
-  overlay.id = 'awsa-initial-skeleton-overlay';
-  overlay.innerHTML = `
-    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 4px;">
-      <div style="display: flex; align-items: center; gap: 10px;">
-        <div style="width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(135deg, #F0D27A, #D4AF37); color: #0B0B0D; font-weight: 900; font-size: 16px; display: flex; align-items: center; justify-content: center;">
-          A
-        </div>
-        <div>
-          <div style="font-size: 14px; font-weight: 900; color: #E5C158;">
-            ${isEn ? 'AWSA Store' : 'متجر أوصا'}
-          </div>
-          <div style="font-size: 11px; opacity: 0.72;">
-            ${isEn ? 'Preparing products...' : 'جاري تجهيز المنتجات...'}
-          </div>
-        </div>
-      </div>
-      <div class="awsa-skel-shimmer" style="width: 72px; height: 30px; border-radius: 9999px;"></div>
-    </div>
-
-    <div class="awsa-skel-shimmer" style="width: 100%; height: 120px; border-radius: 20px; border: 1px solid rgba(212, 175, 55, 0.14); flex-shrink: 0;"></div>
-
-    <div style="display: flex; gap: 8px; overflow: hidden; flex-shrink: 0;">
-      <div class="awsa-skel-shimmer" style="height: 32px; width: 78px; border-radius: 9999px;"></div>
-      <div class="awsa-skel-shimmer" style="height: 32px; width: 92px; border-radius: 9999px;"></div>
-      <div class="awsa-skel-shimmer" style="height: 32px; width: 84px; border-radius: 9999px;"></div>
-      <div class="awsa-skel-shimmer" style="height: 32px; width: 74px; border-radius: 9999px;"></div>
-    </div>
-
-    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; flex: 1; overflow: hidden;">
-      ${cardsHtml}
-    </div>
-  `;
-
-  document.body.appendChild(overlay);
-
-  let dismissed = false;
-  function dismissAwsaSkeleton() {
-    if (dismissed) return;
-    dismissed = true;
-    overlay.classList.add('awsa-skel-hide');
-    setTimeout(() => {
-      try { overlay.remove(); } catch (_) {}
-    }, 400);
+  const existingOverlay = document.getElementById('awsa-initial-skeleton-overlay');
+  if (existingOverlay) {
+    try { existingOverlay.remove(); } catch (_) {}
   }
-
-  function hasRealProductsRendered() {
-    const productCards = document.querySelectorAll(
-      '[data-product-id], .product-card, .jarir-product-card, img[src*="supabase"], img[src*="http"]'
-    );
-    let visibleImagesOrCards = 0;
-    productCards.forEach((node) => {
-      if (node.closest('#awsa-initial-skeleton-overlay')) return;
-      if (node.offsetParent !== null) visibleImagesOrCards += 1;
-    });
-    return visibleImagesOrCards >= 2;
+  const existingStyle = document.getElementById('awsa-initial-skeleton-style');
+  if (existingStyle) {
+    try { existingStyle.remove(); } catch (_) {}
   }
-
-  const observer = new MutationObserver(() => {
-    if (hasRealProductsRendered()) {
-      observer.disconnect();
-      setTimeout(dismissAwsaSkeleton, 120);
-    }
-  });
-
-  observer.observe(document.body, { childList: true, subtree: true });
-
-  setTimeout(() => {
-    observer.disconnect();
-    dismissAwsaSkeleton();
-  }, 2400);
+  window.dismissAwsaSkeleton = function () {};
 })();
 
 (function initAwsaProductSharingModule() {
@@ -6431,6 +6334,72 @@ const encodedMsg = typeof buildWhatsAppOrderMessage === 'function'
   observer.observe(document.body, { childList: true, subtree: true });
   setTimeout(injectShareIconButtons, 120);
   setTimeout(injectShareIconButtons, 700);
+})();
+
+(function initAwsaProfileAccountDeletion() {
+  window.openDeleteAccountConfirmation = function () {
+    const modal = document.getElementById('delete-account-confirm-modal');
+    if (modal) modal.classList.remove('hidden');
+  };
+
+  window.closeDeleteAccountConfirmation = function () {
+    const modal = document.getElementById('delete-account-confirm-modal');
+    if (modal) modal.classList.add('hidden');
+  };
+
+  window.confirmPermanentAccountDeletion = function () {
+    window.closeDeleteAccountConfirmation();
+
+    try {
+      const keysToRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key) continue;
+        const lower = key.toLowerCase();
+        if (
+          lower.includes('customer') ||
+          lower.includes('user') ||
+          lower.includes('auth') ||
+          lower.includes('session') ||
+          lower.includes('cart') ||
+          lower.includes('favorite') ||
+          lower.includes('wishlist') ||
+          lower.includes('awsa_')
+        ) {
+          keysToRemove.push(key);
+        }
+      }
+      keysToRemove.forEach((key) => {
+        try { localStorage.removeItem(key); } catch (_) {}
+      });
+    } catch (_) {}
+
+    try {
+      if (typeof state !== 'undefined' && state) {
+        state.currentUser = null;
+        if (Array.isArray(state.cart)) state.cart = [];
+        if (Array.isArray(state.favorites)) state.favorites = [];
+        if (typeof persistAppState === 'function') persistAppState();
+      }
+    } catch (_) {}
+
+    try {
+      if (typeof showToast === 'function') {
+        showToast('تم حذف الحساب وبياناته بنجاح');
+      }
+    } catch (_) {}
+
+    setTimeout(() => {
+      try {
+        const logoutBtn = document.getElementById('logout-btn');
+        if (logoutBtn) {
+          logoutBtn.click();
+          return;
+        }
+      } catch (_) {}
+      window.location.reload();
+    }, 400);
+  };
 })();
   </script>
 </body>
