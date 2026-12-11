@@ -2833,7 +2833,7 @@ function applyLanguage(lang, notify = false) {
       });
     }
 
-    function createProductCardHTML(prod) {
+function createProductCardHTML(prod) {
       const isEn = state.lang === 'en';
       const dict = t();
       const title = isEn ? prod.titleEn : prod.titleAr;
@@ -2841,10 +2841,11 @@ function applyLanguage(lang, notify = false) {
       const shadesDots = prod.shades.map((s) => `
         <span class="w-3.5 h-3.5 rounded-full border border-white/30 inline-block" style="background-color: ${s.hex};" title="${isEn ? s.nameEn : s.nameAr}"></span>
       `).join('');
+      const shareLabel = isEn ? 'Share' : 'مشاركة';
 
       return `
-        <article class="awsa-product-card rounded-3xl p-3.5 flex flex-col justify-between gap-3 cursor-pointer" data-open-product="${prod.id}">
-          <div class="space-y-3">
+        <article class="awsa-product-card min-w-0 max-w-full overflow-hidden rounded-3xl p-3 sm:p-3.5 flex flex-col justify-between gap-3 cursor-pointer" data-open-product="${prod.id}">
+          <div class="space-y-3 min-w-0">
             <div class="relative rounded-2xl bg-gradient-to-b from-[#1E1E24] to-[#101014] border border-white/5 h-36 sm:h-44 flex items-center justify-center overflow-hidden">
               <span class="absolute top-2.5 start-2.5 z-10 px-2 py-0.5 rounded-full text-[10px] font-black bg-black/65 text-[#D4AF37]">
                 ★ ${prod.rating}
@@ -2852,20 +2853,27 @@ function applyLanguage(lang, notify = false) {
               ${buildProductVisualHTML(firstVisual, 'w-14 h-20 sm:w-16 sm:h-24', false)}
             </div>
 
-            <div class="space-y-1.5">
-              <h4 class="text-xs sm:text-sm font-black leading-snug line-clamp-2">${title}</h4>
-              <div class="flex items-center gap-1.5 pt-0.5">${shadesDots}</div>
+            <div class="space-y-1.5 min-w-0">
+              <h4 class="text-xs sm:text-sm font-black leading-snug line-clamp-2 break-words">${title}</h4>
+              <div class="flex items-center gap-1.5 pt-0.5 flex-wrap">${shadesDots}</div>
             </div>
           </div>
 
-          <div class="space-y-2.5 pt-1 border-t border-gray-500/10">
-            <p class="text-sm sm:text-base font-black text-[#D4AF37]">${formatPrice(prod.priceYer)}</p>
-            <div class="flex items-center gap-1.5">
-              <button type="button" data-quick-add="${prod.id}" class="flex-1 awsa-gold-btn py-2 px-2.5 rounded-xl text-[11px] sm:text-xs">
-                + ${dict.quickAddBtn}
+          <div class="space-y-2.5 pt-1 border-t border-gray-500/10 min-w-0">
+            <p class="text-sm sm:text-base font-black text-[#D4AF37] whitespace-nowrap">${formatPrice(prod.priceYer)}</p>
+            <div class="flex items-center gap-1.5 min-w-0 w-full">
+              <button type="button" data-quick-add="${prod.id}" aria-label="${dict.quickAddBtn}" title="${dict.quickAddBtn}" class="flex-1 min-w-0 awsa-gold-btn py-2 px-2 sm:px-2.5 rounded-xl text-[11px] sm:text-xs font-black flex items-center justify-center gap-1 whitespace-nowrap overflow-hidden">
+                <span class="text-sm leading-none font-black shrink-0">+</span>
+                <span class="hidden [@media(min-width:380px)]:inline truncate">${dict.quickAddBtn}</span>
               </button>
-              <button type="button" data-open-product="${prod.id}" class="py-2 px-2.5 rounded-xl awsa-soft text-[11px] font-black hover:border-[#D4AF37]">
-                ${dict.viewDetailsBtn}
+              <button type="button" data-share-product="${prod.id}" aria-label="${shareLabel}" title="${shareLabel}" onclick="event.stopPropagation(); if (typeof shareProduct === 'function') shareProduct('${prod.id}'); else if (typeof openShareProductModal === 'function') openShareProductModal('${prod.id}');" class="shrink-0 py-2 px-2.5 rounded-xl awsa-soft text-[11px] font-black hover:border-[#D4AF37] flex items-center justify-center">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="18" cy="5" r="3"></circle>
+                  <circle cx="6" cy="12" r="3"></circle>
+                  <circle cx="18" cy="19" r="3"></circle>
+                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                </svg>
               </button>
             </div>
           </div>
@@ -3837,7 +3845,7 @@ function calculateStoreShippingInfo(subtotalYer) {
 
     window.__awsaCancelOrderContextStore = window.__awsaCancelOrderContextStore || {};
 
-    async function cancelCustomerOrderAction(ctxKey) {
+async function cancelCustomerOrderAction(ctxKey) {
       const isEn = state.lang === 'en';
       const store = window.__awsaCancelOrderContextStore || {};
       const ctx = store[ctxKey];
@@ -3846,19 +3854,57 @@ function calculateStoreShippingInfo(subtotalYer) {
       const confirmMsg = isEn
         ? 'Are you sure you want to cancel this order?'
         : 'هل أنت متأكد من رغبتك في إلغاء هذا الطلب؟';
+      const yesLabel = isEn ? 'Yes' : 'نعم';
+      const cancelLabel = isEn ? 'Cancel' : 'إلغاء';
+      const titleLabel = isEn ? 'Cancel Order' : 'إلغاء الطلب';
 
+      let ok = false;
       if (typeof window.awsaConfirm === 'function') {
-        const ok = await window.awsaConfirm({
+        ok = await window.awsaConfirm({
           type: 'delete',
-          title: isEn ? 'Cancel Order' : 'إلغاء الطلب',
+          title: titleLabel,
           message: confirmMsg,
-          confirmText: isEn ? 'Yes, Cancel Order' : 'نعم، إلغاء الطلب',
-          cancelText: isEn ? 'Keep Order' : 'تراجع'
+          confirmText: yesLabel,
+          cancelText: cancelLabel
         });
-        if (!ok) return;
-      } else if (!window.confirm(confirmMsg)) {
-        return;
+      } else {
+        ok = await new Promise((resolve) => {
+          const oldModal = document.getElementById('awsa-custom-confirm-modal');
+          if (oldModal) oldModal.remove();
+
+          const backdrop = document.createElement('div');
+          backdrop.id = 'awsa-custom-confirm-modal';
+          backdrop.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,0.75);backdrop-filter:blur(4px);';
+
+          const card = document.createElement('div');
+          card.style.cssText = 'width:100%;max-width:380px;background:#14120e;border:1px solid rgba(212,175,55,0.35);border-radius:18px;padding:22px;color:#f5f0e1;box-shadow:0 20px 50px rgba(0,0,0,0.65);text-align:center;font-family:inherit;';
+
+          card.innerHTML = `
+            <div style="font-size:17px;font-weight:700;color:#d4af37;margin-bottom:10px;">${titleLabel}</div>
+            <div style="font-size:14px;line-height:1.6;color:#e5dec9;margin-bottom:20px;">${confirmMsg}</div>
+            <div style="display:flex;gap:10px;justify-content:center;">
+              <button type="button" id="awsa-confirm-yes" style="flex:1;padding:10px 14px;border-radius:10px;border:none;background:#d4af37;color:#111;font-weight:700;cursor:pointer;">${yesLabel}</button>
+              <button type="button" id="awsa-confirm-no" style="flex:1;padding:10px 14px;border-radius:10px;border:1px solid rgba(212,175,55,0.3);background:rgba(255,255,255,0.05);color:#f5f0e1;font-weight:600;cursor:pointer;">${cancelLabel}</button>
+            </div>
+          `;
+
+          const cleanup = (result) => {
+            backdrop.remove();
+            resolve(result);
+          };
+
+          card.querySelector('#awsa-confirm-yes')?.addEventListener('click', () => cleanup(true));
+          card.querySelector('#awsa-confirm-no')?.addEventListener('click', () => cleanup(false));
+          backdrop.addEventListener('click', (e) => {
+            if (e.target === backdrop) cleanup(false);
+          });
+
+          backdrop.appendChild(card);
+          document.body.appendChild(backdrop);
+        });
       }
+
+      if (!ok) return;
 
       const client = typeof supabaseClient !== 'undefined' && supabaseClient ? supabaseClient : null;
       const targetUuid = ctx.orderDbId || (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(ctx.orderRecordId || '')) ? String(ctx.orderRecordId) : null);
@@ -4873,7 +4919,7 @@ async function insertOrderItemsForOrder(orderId, orderItemsSnapshot) {
         if (typeof updateCartUI === 'function') updateCartUI();
         renderOrdersHistory();
 
-        const encodedMsg = typeof buildWhatsAppOrderMessage === 'function'
+const encodedMsg = typeof buildWhatsAppOrderMessage === 'function'
           ? buildWhatsAppOrderMessage({
               orderNumber,
               customerName,
@@ -4888,7 +4934,25 @@ async function insertOrderItemsForOrder(orderId, orderItemsSnapshot) {
               shippingFeeYer
             })
           : '';
-        const waNum = typeof WHATSAPP_NUMBER !== 'undefined' ? WHATSAPP_NUMBER : '';
+
+        let dbWhatsappPhone = '';
+        try {
+          if (typeof supabaseClient !== 'undefined' && supabaseClient && typeof supabaseClient.from === 'function') {
+            const { data: storeSettingsRow, error: storeSettingsErr } = await supabaseClient
+              .from('erp_store_settings')
+              .select('whatsapp_phone')
+              .limit(1)
+              .maybeSingle();
+            if (!storeSettingsErr && storeSettingsRow && storeSettingsRow.whatsapp_phone) {
+              dbWhatsappPhone = String(storeSettingsRow.whatsapp_phone).trim();
+            }
+          }
+        } catch (waFetchErr) {
+          console.warn('Fetch whatsapp_phone from erp_store_settings warning:', waFetchErr);
+        }
+
+        const rawWaNum = dbWhatsappPhone || (typeof WHATSAPP_NUMBER !== 'undefined' ? String(WHATSAPP_NUMBER).trim() : '');
+        const waNum = rawWaNum.replace(/[^\d]/g, '').replace(/^00+/, '');
         const waUrl = waNum ? `https://wa.me/${waNum}?text=${encodedMsg}` : '';
 
         if (submitBtn) submitBtn.disabled = false;
@@ -4901,7 +4965,7 @@ async function insertOrderItemsForOrder(orderId, orderItemsSnapshot) {
           window.open(waUrl, '_blank', 'noopener,noreferrer');
         }
       });
-    
+          
       document.getElementById('nav-orders-btn')?.addEventListener('click', () => {
         if (typeof requireMemberLogin === 'function' && !requireMemberLogin({ type: 'open_orders' }, t().toastLoginRequiredOrders)) return;
         if (typeof openFullOrdersScreen === 'function') {
