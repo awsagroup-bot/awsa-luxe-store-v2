@@ -1525,14 +1525,45 @@ function normalizeSupabaseProduct(row) {
         try { rawShades = JSON.parse(row.shades); } catch (_) {}
       } else if (Array.isArray(row.colors)) rawShades = row.colors;
 
+      const rawProdStock = (row.stock !== undefined && row.stock !== null && row.stock !== '')
+        ? Number(row.stock)
+        : ((row.quantity !== undefined && row.quantity !== null && row.quantity !== '')
+          ? Number(row.quantity)
+          : ((row.qty !== undefined && row.qty !== null && row.qty !== '') ? Number(row.qty) : 0));
+      const safeProdStock = Number.isFinite(rawProdStock) ? Math.max(0, rawProdStock) : 0;
+
       const normalizedShades = rawShades.length > 0
-        ? rawShades.map((sh, idx) => ({
-            code: sh.code || `S${idx + 1}`,
-            nameAr: sh.nameAr || sh.name_ar || sh.name || `درجة ${idx + 1}`,
-            nameEn: sh.nameEn || sh.name_en || sh.name || `Shade ${idx + 1}`,
-            hex: sh.hex || sh.color || '#D4AF37'
-          }))
-        : [{ code: 'STD', nameAr: 'الدرجة القياسية', nameEn: 'Standard Edition', hex: '#D4AF37' }];
+        ? rawShades.map((sh, idx) => {
+            const rawShadeStock = (sh && sh.stock !== undefined && sh.stock !== null && sh.stock !== '')
+              ? Number(sh.stock)
+              : ((sh && sh.quantity !== undefined && sh.quantity !== null && sh.quantity !== '')
+                ? Number(sh.quantity)
+                : safeProdStock);
+            const shadeStock = Number.isFinite(rawShadeStock) ? Math.max(0, rawShadeStock) : 0;
+            return {
+              code: sh.code || `S${idx + 1}`,
+              nameAr: sh.nameAr || sh.name_ar || sh.name || `درجة ${idx + 1}`,
+              nameEn: sh.nameEn || sh.name_en || sh.name || `Shade ${idx + 1}`,
+              hex: sh.hex || sh.color || '#D4AF37',
+              stock: shadeStock,
+              inStock: shadeStock > 0
+            };
+          })
+        : [{
+            code: 'STD',
+            nameAr: 'الدرجة القياسية',
+            nameEn: 'Standard Edition',
+            hex: '#D4AF37',
+            stock: safeProdStock,
+            inStock: safeProdStock > 0
+          }];
+
+      const shadesTotalStock = rawShades.length > 0
+        ? normalizedShades.reduce((sum, s) => sum + (Number(s.stock) || 0), 0)
+        : safeProdStock;
+      const finalStock = (rawShades.length > 0 && row.stock === undefined)
+        ? shadesTotalStock
+        : safeProdStock;
 
       const catKey = String(row.category_id || row.category || 'general').trim();
       const specsArText = String(row.specifications_ar ?? '').trim();
@@ -1551,7 +1582,8 @@ function normalizeSupabaseProduct(row) {
         titleEn: row.name_en || row.title_en || row.name || 'AWSA Luxury Product',
         priceYer: Number(row.price_yer ?? row.price ?? row.selling_price ?? 0),
         costPriceYer: Number(row.cost_price ?? 0),
-        stock: Number(row.stock ?? row.quantity ?? row.qty ?? 100),
+        stock: finalStock,
+        inStock: finalStock > 0,
         rating: String(row.rating || '4.9'),
         reviews: Number(row.reviews_count || 65),
         descAr: row.description_ar || row.desc_ar || row.description || 'منتج فاخر من تشكيلة AWSA LUXE BEAUTY.',
@@ -1566,8 +1598,7 @@ function normalizeSupabaseProduct(row) {
         gallery: galleryItems
       };
     }
-
-async function loadStoreDataFromSupabase() {
+    async function loadStoreDataFromSupabase() {
       if (!supabaseClient) {
         renderBanner();
         renderPromoVideos();
@@ -3570,19 +3601,53 @@ function calculateStoreShippingInfo(subtotalYer) {
       });
     }
 
-    function addItemToCart(product, shade, qty = 1) {
+function addItemToCart(product, shade, qty = 1) {
+      if (!product) return;
+      const safeShade = shade || (Array.isArray(product.shades) && product.shades[0]) || {};
+
+      const shadeStockRaw = (safeShade && safeShade.stock !== undefined && safeShade.stock !== null && safeShade.stock !== '')
+        ? Number(safeShade.stock)
+        : null;
+      const prodStockRaw = (product.stock !== undefined && product.stock !== null && product.stock !== '')
+        ? Number(product.stock)
+        : 0;
+
+      const availableStock = shadeStockRaw !== null && Number.isFinite(shadeStockRaw)
+        ? Math.max(0, shadeStockRaw)
+        : (Number.isFinite(prodStockRaw) ? Math.max(0, prodStockRaw) : 0);
+
+      const outOfStockMsg = (typeof t === 'function' && t().outOfStockLabel)
+        ? t().outOfStockLabel
+        : (state.lang === 'en' ? 'Out of stock' : 'نفدت الكمية حالياً');
+
+      if (availableStock <= 0 || product.inStock === false || safeShade.inStock === false) {
+        if (typeof showToast === 'function') showToast(outOfStockMsg);
+        return;
+      }
+
+      const reqQty = Math.max(1, parseInt(qty, 10) || 1);
       if (!isAuthenticatedMember()) {
-        state.pendingAction = { type: 'add_and_cart', product, shade, qty };
+        state.pendingAction = { type: 'add_and_cart', product, shade: safeShade, qty: Math.min(reqQty, availableStock) };
         closeAllSubViews();
         document.getElementById('auth-screen').classList.remove('hidden');
         showToast(t().toastLoginRequiredCart);
         return;
       }
-      const key = `${product.id}_${shade.code}`;
+
+      const key = `${product.id}_${safeShade.code || safeShade.nameAr || safeShade.nameEn || 'STD'}`;
       const existing = state.cart.find((c) => c.key === key);
+      const currentInCartQty = existing ? Number(existing.qty || 0) : 0;
+
+      if (currentInCartQty >= availableStock) {
+        if (typeof showToast === 'function') showToast(outOfStockMsg);
+        return;
+      }
+
+      const allowedToAdd = Math.min(reqQty, availableStock - currentInCartQty);
       const thumbUrl = product.gallery?.[0]?.imageUrl || '';
+
       if (existing) {
-        existing.qty += qty;
+        existing.qty += allowedToAdd;
         if (!existing.imageUrl && thumbUrl) existing.imageUrl = thumbUrl;
       } else {
         state.cart.push({
@@ -3590,19 +3655,48 @@ function calculateStoreShippingInfo(subtotalYer) {
           productId: product.id,
           titleAr: product.titleAr,
           titleEn: product.titleEn,
-          shadeAr: shade.nameAr,
-          shadeEn: shade.nameEn,
+          shadeAr: safeShade.nameAr,
+          shadeEn: safeShade.nameEn,
           imageUrl: thumbUrl,
           priceYer: product.priceYer,
-          qty
+          qty: allowedToAdd
         });
       }
+
       persistUserStoreData();
       updateCartUI();
       showToast(t().toastAddedToCart);
     }
 
-    function updateCartUI() {
+function updateCartUI() {
+      if (Array.isArray(state.cart) && state.cart.length > 0 && Array.isArray(state.products)) {
+        const beforeLen = state.cart.length;
+        state.cart = state.cart.filter((cItem) => {
+          const p = state.products.find((pr) => String(pr.id) === String(cItem.productId));
+          if (!p) return true;
+          const sh = Array.isArray(p.shades)
+            ? p.shades.find((s) =>
+                (s.code && cItem.key && String(cItem.key).endsWith(`_${s.code}`)) ||
+                String(s.nameAr || '').trim() === String(cItem.shadeAr || '').trim() ||
+                String(s.nameEn || '').trim() === String(cItem.shadeEn || '').trim()
+              )
+            : null;
+          const shStock = (sh && sh.stock !== undefined && sh.stock !== null && sh.stock !== '')
+            ? Number(sh.stock)
+            : null;
+          const pStock = (p.stock !== undefined && p.stock !== null && p.stock !== '')
+            ? Number(p.stock)
+            : 0;
+          const avail = shStock !== null && Number.isFinite(shStock)
+            ? Math.max(0, shStock)
+            : (Number.isFinite(pStock) ? Math.max(0, pStock) : 0);
+          return avail > 0 && p.inStock !== false && sh?.inStock !== false;
+        });
+        if (state.cart.length !== beforeLen && typeof persistUserStoreData === 'function') {
+          persistUserStoreData();
+        }
+      }
+
       const totalItems = state.cart.reduce((sum, item) => sum + item.qty, 0);
       const subtotalYer = state.cart.reduce((sum, item) => sum + item.priceYer * item.qty, 0);
       const shippingInfo = calculateStoreShippingInfo(subtotalYer);
@@ -3637,7 +3731,7 @@ function calculateStoreShippingInfo(subtotalYer) {
           shippingStatusEl.style.color = '';
         }
       }
-
+      
       const summaryBox = totalDisplayEl?.closest('.rounded-2xl');
       if (summaryBox) {
         let hintEl = document.getElementById('cart-free-shipping-hint');
@@ -5524,7 +5618,7 @@ document.getElementById('checkout-order-form')?.addEventListener('submit', async
       document.getElementById('auth-tab-email')?.addEventListener('click', () => {
         if (typeof setAuthTab === 'function') setAuthTab('email');
       });
-
+      
       function executePendingActionAfterLogin() {
         const pending = state.pendingAction;
         state.pendingAction = null;
